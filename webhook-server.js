@@ -1534,6 +1534,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
       return mm[1] === 'LINK' ? natPagRecente(nat, 'link', ch) : (natPagRecente(nat, 'pix', NAT_VALOR[ch]) || natPagRecente(nat, 'link', ch)); };
     if (partes.some(dupPag)) partes = partes.filter(x => /\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x) || !/(segue abaixo|vou lhe enviar|dados banc[aá]rios|op[cç][õo]es para o pagamento|link para o pagamento)/i.test(x));
   }
+  const avisoIA = partes.some(x => NAT_AVISO_INFO.test(x.replace(/\[\[[^\]]*\]\]/g, ''))); // a própria IA já avisou que vai enviar o informativo: não repete o aviso fixo
   let primeiro = true; let pausar2 = false; let motivoPausa2 = ''; let encerra = false;
   let okAntes = opcoes.pessoaDisseOk || false; { const ul = (nat.saidas || []).slice(-1)[0]; if (ul && Date.now() - ul.ts < 300000 && /^ok\b/i.test(ul.t)) okAntes = true; }
   if (/primeira parte/i.test(bruto)) nat.duas = true;
@@ -1543,7 +1544,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
     if (/\[\[FORMASPAG\]\]/.test(p) && (!nat.info || Date.now() - nat.info > 180000)) p = p.replace(/\[\[FORMASPAG\]\]/g, '[[INFORMATIVO]]'); // valores NUNCA saem sozinhos: sempre junto do texto de como funciona, com aviso e orientações
     if (/\[\[INFORMATIVO\]\]/.test(p)) {
       const resto = p.replace(/\[\[INFORMATIVO\]\]/g, '').trim(); if (resto) blocos.push({ t: resto });
-      if (!nat.info || Date.now() - nat.info > 180000) { nat.info = Date.now(); session.viuValores = true; if (!(resto && NAT_AVISO_INFO.test(resto))) blocos.push({ t: NAT_AVISO_ENVIO }); blocos.push({ t: NAT_INFORMATIVO, colado: true }, { t: NAT_PAGAMENTO, colado: true }, ...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // texto, valores e PDF primeiro; UM áudio só (diferenciais) no fim; sem foto e sem áudio de valores
+      if (!nat.info || Date.now() - nat.info > 180000) { nat.info = Date.now(); session.viuValores = true; if (!avisoIA && !(resto && NAT_AVISO_INFO.test(resto))) blocos.push({ t: NAT_AVISO_ENVIO }); blocos.push({ t: NAT_INFORMATIVO, colado: true }, { t: NAT_PAGAMENTO, colado: true }, ...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // texto, valores e PDF primeiro; UM áudio só (diferenciais) no fim; sem foto e sem áudio de valores
     } else if (/\[\[DUVCURA\]\]/.test(p)) {
       // pergunta se tem solução/cura: explica com o texto oficial de saúde (sem prometer cura, sem avisos), depois retoma a pergunta do informativo
       const rxC = await natReexplica('cura', session, natEncaixeLongo('saúde física', ''));
