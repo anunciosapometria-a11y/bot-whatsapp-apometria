@@ -357,7 +357,7 @@ Seu objetivo é levar a pessoa ao próximo passo da venda, sem pressão e sem re
 - Dá para fazer ligação? Posso agendar uma ligação? Quero falar por telefone. Responda que é possível agendar uma ligação em um momento oportuno e peça que entre em contato com o Paulo pelo celular dele: "É possível agendar uma ligação em um momento oportuno. Pode chamar o Paulo no (17) 98827-1998 para combinar." e, em uma mensagem separada, [[CONTATO:paulo]] sozinho. O número do Paulo só é enviado nesses dois casos (dúvida sobre veracidade e pedido de ligação), além do cartão que o sistema envia sozinho junto das informações de pagamento (não repita). Não pause o bot por isso.
 - Qual o endereço do instituto? Onde fica? Responda: "Ficamos na R. Jaír Martins Mil Homens, São José do Rio Preto, SP." Se perguntar de atendimento presencial, lembre que no momento o trabalho é feito à distância. Não peça o endereço da pessoa por isso.
 - Tem como ser presencial? Diga que, no momento, não é possível realizar o presencial por falta de disponibilidade na agenda, e que o trabalho à distância tem o mesmo resultado, feito com a mesma equipe. Não passe para o Paulo só por isso. Siga o passo da venda.
-- VÁRIAS COISAS JUNTAS: a pessoa costuma mandar o relato e perguntas (data, prazo, valor, como funciona) em mensagens seguidas ou na mesma mensagem. Leia tudo como UMA conversa e responda cada parte, na ordem: primeiro acolha o relato (abertura + [[ENCAIXE: assunto]]); depois reconheça a pergunta com uma frase curta (ex.: "Sobre o prazo para a realização do seu atendimento, vou lhe enviar o informativo, que traz os prazos, os detalhes e os valores. Segue abaixo 👇") e só então envie [[INFORMATIVO]]. NUNCA ignore uma pergunta feita e nunca envie o informativo sem antes dizer que vai enviar e por quê.
+- VÁRIAS COISAS JUNTAS: a pessoa costuma mandar o relato e perguntas (data, prazo, valor, como funciona) em mensagens seguidas ou na mesma mensagem. Leia tudo como UMA conversa e responda cada parte, na ordem: primeiro acolha o relato (abertura + [[ENCAIXE: assunto]]); depois reconheça a pergunta com uma frase curta (ex.: "Sobre o prazo para a realização do seu atendimento, vou lhe enviar o informativo, que traz os prazos, os detalhes e os valores. Segue abaixo 👇") e só então envie [[INFORMATIVO]]. NUNCA ignore uma pergunta feita e nunca envie o informativo sem antes dizer que vai enviar e por quê. PERGUNTAS SEM INTERROGAÇÃO também são perguntas ("queria saber o valor", "qual o valor da apometria", "o valor é só esse"): leia cada frase, responda todas com os textos oficiais e SÓ DEPOIS (se a pessoa também pediu para pagar) envie o pagamento. Mensagens de cortesia ("tudo bem sim e vocês?") NUNCA são aceite do informativo nem resposta à pergunta feita: ignore a cortesia e aguarde. Se a pessoa já contou o problema antes, NUNCA responda de forma genérica (nem diga que tratamos todos os campos): use [[ENCAIXE: o problema dela]] com as palavras dela. Se o trabalho é para outra pessoa (marido, irmão, mãe...), SEMPRE terceira pessoa ("dele", "no campo dele", "seu marido"), usando [[ENCAIXE: assunto | quem]].
 - DATAS (pergunta geral): Quando tem agenda? Para quando posso agendar? Quando posso fazer? Responda com o texto padrão: o trabalho é realizado dentro do prazo estipulado, de 15 dias úteis na sessão individual ou de 08 dias úteis no emergencial, e não costumamos informar dia e hora exatos. No PACOTE de 4 sessões, o prazo também entra nos 15 dias úteis (as sessões acontecem dentro desse prazo). Se ela tem urgência, apresente o emergencial.
 - DATA ESPECÍFICA ou ANTECIPAÇÃO: se a pessoa pedir para fazer ANTES do prazo, nesta semana, amanhã, hoje ou em uma data/dia específico, NÃO prometa nada, NÃO questione e NÃO diga \"não\": responda com os textos oficiais [[HORA]] (não avisamos a data nem o horário da sessão) ||| [[PRAZO]].
 - Cada pessoa responde um questionário? Posso responder por mais de uma pessoa? Como faço com mais de uma pessoa? Cada pessoa participante deve ter um questionário separado, respondido em nome de quem vai realizar a apometria, com o máximo de informações que souber. Basta abrir o link novamente (enviar e clicar no link outra vez) que abrirá um novo questionário. Responda em mensagens curtas e reenvie o link https://apometriabrasil.com.br/questionario-inicial/ se ela pedir.
@@ -718,6 +718,10 @@ async function enviarDuvidas(from, session) {
 }
 // Linhas das listas e botões voltam como texto (o título). Retorna true se tratou a mensagem.
 const RE_MSG_SITE = /vim atrav[eé]s do site/i;
+// O que a pessoa escreveu ALÉM da mensagem padrão do site ("Olá Paulo, vim através do site... Ref. 7022")
+function natExtraPadrao(t) {
+  return String(t || '').split(/\n+/).map(l => RE_MSG_SITE.test(l) ? (/ref\.?\s*:?\s*\d{3,}/i.test(l) ? l.replace(/^.*?ref\.?\s*:?\s*\d{3,}/i, '') : l.replace(/^.*vim atrav[eé]s do site[^?!]*$/i, '')) : l).map(l => l.trim()).filter(l => l && !/^ref\.?\s*:?\s*\d{3,}$/i.test(l)).join(' \n ');
+}
 // Início do fluxo: logo + legenda, (se a pessoa já fez uma pergunta, responde) e botões "para quem"
 async function abrirFluxo(from, session, text, reinicio) {
   const m = text.match(/Ref\.?\s*:?\s*(\d{3,})/i);
@@ -1109,7 +1113,30 @@ const natAssuntos = t => { // tira o que a pessoa disse em itens curtos (suas pr
   const l = it.map(a => a.charAt(0).toLowerCase() + a.slice(1));
   return l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
 };
-const natEncaixeGeral = (nm, tx) => { const as = natAssuntos(tx); return natEncaixeLongo(as || '__GERAL__', nm); };
+const natEncaixeGeral = (nm, tx, quem) => { const as = natAssuntos(tx); return natEncaixeLongo((as || '__GERAL__') + (quem ? '|' + quem : ''), nm); };
+// Pessoa pediu o trabalho para OUTRA pessoa ("para meu marido", "pro meu irmão"): devolve "seu marido" / "sua mãe" etc.
+function natQuem(session, text) {
+  const hs = ((session && session.history) || []).filter(h => h.role === 'user').map(h => String(h.content || ''));
+  const todo = semAcento(hs.concat(String(text || '')).join(' \n ')).toLowerCase();
+  const m = todo.match(/\b(?:para|pra|pro|por|pelo|pela)\s+(?:o |a |um |uma )?(?:meu|minha|nosso|nossa)\s+(marido|esposo|esposa|mulher|companheir[oa]|namorad[oa]|noiv[oa]|filh[oa]|mae|pai|irmao|irma|avo|avos|tio|tia|sogr[oa]|amig[oa]|sobrinh[oa]|neto|neta|prim[oa]|genro|nora|cunhad[oa]|padrinho|madrinha)\b/);
+  if (!m) return '';
+  const w = m[1]; const nome = { mae: 'mãe', irmao: 'irmão', irma: 'irmã', avo: 'avó', avos: 'avós' }[w] || w;
+  const fem = /(a|ae|irma|avo|mulher|tia|nora|madrinha)$/.test(w) && !/^(pai|genro|padrinho|avos)$/.test(w);
+  return (fem ? 'sua ' : 'seu ') + nome;
+}
+const natAberturaQuem = quem => quem ? 'Ok, entendo perfeitamente, vou lhe explicar tudo o que pode ser feito através da Apometria e as possibilidades nesse caso para ' + quem.replace(/^seu /, 'o seu ').replace(/^sua /, 'a sua ') + '!' : NAT_ABERTURA_EXPL;
+// A pessoa já contou o problema em mensagens anteriores (fora a mensagem padrão do site)?
+function natJaContou(session, text) {
+  const ant = ((session && session.history) || []).filter(h => h.role === 'user' && String(h.content || '') !== String(text || '')).map(h => natExtraPadrao(String(h.content || ''))).join(' \n ');
+  const x = semAcento(ant).toLowerCase();
+  return x.length > 12 && NAT_RE.problema.test(x);
+}
+// Só cortesia ("tudo bem sim e vocês?", "bem, e você?"): não é resposta ao que foi perguntado
+function natSoCortesia(t) {
+  const x = semAcento(String(t || '')).toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\b(tudo bem|tudo bom|tudo certo|td bem|tudo|sim|e voce|e voces|e vc|e vcs|e ai|e com voce|e por ai|bem|gracas a deus|gracas|deus|obrigad[oa]|oi|ola|bom dia|boa tarde|boa noite|por aqui|tambem|como (vai|voce esta|vc esta|esta)|e|a|o)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return x === '';
+}
+const natCortesiaPerg = t => natSoCortesia(t) && /\b(e voce|e voces|e vc|e vcs|e com voce|e por ai|como (vai|voce esta|vc esta|esta))\b/.test(semAcento(String(t || '')).toLowerCase());
 const NAT_ABERTURA_EXPL = 'Ok, entendo perfeitamente essa situação. Vou lhe explicar tudo o que podemos realizar através da Apometria e as possibilidades nesse caso.';
 const NAT_RE_GERAL = /(\bvarias? coisas?\b|\bvarios\b|\bvarias\b|\bmuitas? coisas?\b|\bde tudo\b|\bgeral\b|\btodos os (campos|assuntos|aspectos|pontos)\b|\btudo (que|o que)\b|\bquero tudo\b|\bnao sei\b|\bquero saber tudo\b|^tudo[.!\s]*$|\bem tudo\b)/;
 // Modelo do Paulo para quando o trabalho é para OUTRA PESSOA (mãe, filho, marido...): fala de [ela/ele] e de como a sessão serviria no caso [dela/dele]
@@ -1121,7 +1148,7 @@ function natEncaixeLongo(arg, nm) {
   const assunto = (pt[0] || 'o que a pessoa relatou').replace(/[.!\s]+$/, '');
   const geral = assunto === '__GERAL__';
   const quem = pt[1] || '';
-  const fem = /\b(m[ãa]e|esposa|mulher|namorada|filha|irm[ãa]|av[óo]|tia|amiga|sogra|prima|neta|sobrinha|madrinha|noiva|companheira|vizinha|colega)\b/i.test(quem) && !/\b(pai|filho|irm[ãa]o|marido|esposo|av[ôo]|tio|amigo|sogro|primo|neto|sobrinho|padrinho|noivo|companheiro|vizinho|colega de)\b/i.test(quem.replace(/\bde\b/gi, ' '));
+  const fem = /\b(m[ãa]e|nora|cunhada|enteada|esposa|mulher|namorada|filha|irm[ãa]|av[óo]|tia|amiga|sogra|prima|neta|sobrinha|madrinha|noiva|companheira|vizinha|colega)\b/i.test(quem) && !/\b(pai|filho|irm[ãa]o|marido|esposo|av[ôo]|tio|amigo|sogro|primo|neto|sobrinho|padrinho|noivo|companheiro|vizinho|colega de)\b/i.test(quem.replace(/\bde\b/gi, ' '));
   const outro = !!quem; const ela = fem ? 'ela' : 'ele'; const dela = fem ? 'dela' : 'dele';
   const saude = /(saude|fisic[oa]|\bdores?\b (no|na|nas|nos|de|ciatic|cronic|muscul|articul|lombar)|hernia|disco|ciatic|coluna|lombar|doenca|enferm|cancer|tumor|cirurgi|diabet|pressao alta|artrose|artrite|enxaqueca|cefaleia|lesao|fratura|infecc|cardi|coracao|\brins?\b|renal|figado|pulmao|asma|alergi|gastrite|labirint|\bavc\b|sequela|inflama|cronic|nervo|fibromialgia|osteo|tendin|bursite|reumat)/.test(String(assunto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
   if (saude) { // problema de saúde física: texto-modelo do Paulo, sem alertas, sem falar de cura/médico
@@ -1444,7 +1471,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
   { const fx = [...bruto.matchAll(/\[\[FATO:([^\]]*)\]\]/g)].map(m => m[1].trim().slice(0, 220)).filter(Boolean);
     if (fx.length) { session.nat = session.nat || {}; const lista = session.nat.fatos || []; for (const f of fx) if (!lista.includes(f)) lista.push(f); session.nat.fatos = lista.slice(-25); console.log('🧠 Fato guardado (' + to + '): ' + fx.join(' | ')); }
     bruto = bruto.replace(/\[\[FATO:[^\]]*\]\]/g, '').trim(); if (!bruto) return; }
-  bruto = bruto.replace(/\[\[ENCAIXE:?([^\]]*)\]\]/g, (m, a) => natEncaixeLongo(a, session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''));
+  bruto = bruto.replace(/\[\[ENCAIXE:?([^\]]*)\]\]/g, (m, a) => natEncaixeLongo(/\|/.test(a) || !natQuem(session, '') ? a : a.trim() + '|' + natQuem(session, ''), session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''));
   let adiarDias = 0;
   { const ad = bruto.match(/\[\[ADIAR:?\s*(\d*)[^\]]*\]\]/); if (ad) { adiarDias = Math.min(60, Math.max(2, parseInt(ad[1], 10) || 7)); bruto = bruto.replace(/\[\[ADIAR[^\]]*\]\]/g, '').trim(); } }
   if (!bruto && adiarDias) { await adiarRetorno(to, session, adiarDias); return; }
@@ -1550,7 +1577,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
       if (nat.audExpl) console.log('🔇 Áudio explicativo já enviado (' + nat.audExpl + '): não repete (' + to + ')');
       else {
         nat.audExpl = 'geral'; // NENHUM áudio no início (nem de explicação geral, nem de tema): só texto; sem texto de encaixe ainda, manda o encaixe geral
-        if (!nat.encaixe && !partes.some(x => /se encaixa perfeitamente|\[\[ENCAIXE/i.test(x))) blocos.push({ t: natEncaixeGeral(session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '', '') });
+        if (!nat.encaixe && !partes.some(x => /se encaixa perfeitamente|\[\[ENCAIXE/i.test(x))) blocos.push({ t: natEncaixeGeral(session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '', '', natQuem(session, '')) });
         if (!nat.info) blocos.push({ t: NAT_OK_INFO });
       }
     } else if (/\[\[BANCO\]\]/.test(p)) {
@@ -1724,13 +1751,14 @@ const NAT_RE = {
   prazo: /(prazo|agenda|agendar|quantos dias|quando (voces )?(comecam|iniciam)|demora|quanto tempo (leva|demora|fica))/
 };
 // Pedido EXPLÍCITO de pagamento (intenção clara). Pergunta sobre Pix/cartão/parcelamento NÃO conta.
+const NAT_DUVIDA = /(queria saber|gostaria de saber|quero saber|so (quero|queria) saber|duvida|nao entendi|qual (e )?(o |a )?(valor|preco|diferenca)|quanto (custa|fica|e|sai|seria|ficaria|cobra)|e o valor|o valor|os valores|o preco|valor d[oae]|diferenca|desconto|parcel|serve para|funciona para|e para (ele|ela))/;
 function natPedidoPag(raw, est, nat) {
   const x = semAcento(String(raw || '')).toLowerCase();
   if (!x.trim()) return false;
   nat = nat || {};
   const corrige = !!((nat.pix || nat.link) && /(emergencial|pacote|\b339\b|\b800\b|individual|\bnormal\b)/.test(x));
   const intFluxo = est !== 'A' && !(nat.pix || nat.link) && NAT_RE.pagIntencao.test(x);
-  const soPagC = est === 'C' && x.trim().split(/\s+/).length <= 4 && !/\?/.test(String(raw)) && /(pix|\blink\b|cartao|chave)/.test(x);
+  const soPagC = est === 'C' && x.trim().split(/\s+/).length <= 4 && !/\?/.test(String(raw)) && /(pix|\blink\b|cartao|chave)/.test(x) && !NAT_DUVIDA.test(x);
   return NAT_RE.pagPedido.test(x) || intFluxo || corrige || soPagC;
 }
 // Texto oficial (marcador) para a pergunta, só no estágio C (informativo já enviado)
@@ -1784,7 +1812,7 @@ function natRoteiro(text, session) {
       // pergunta junto com o pedido: responde a pergunta primeiro e depois envia os dados, sem esquecer o pagamento
       const ofic = est === 'C' ? natOficial(x) : '';
       if (ofic) return { r: ofic + ' ||| ' + pay.r, k: pay.k, m: pay.m };
-      const outraPerg = String(text).split(/(?<=[?!.\n])\s*/).some(sn => { const xn = semAcento(sn).toLowerCase(); return /\?/.test(sn) && !NAT_RE.pagPedido.test(xn) && !NAT_RE.pagExp.test(xn); });
+      const outraPerg = String(text).split(/(?<=[?!.\n])\s*/).some(sn => { const xn = semAcento(sn).toLowerCase(); return (/\?/.test(sn) || NAT_DUVIDA.test(xn)) && !NAT_RE.pagPedido.test(xn) && !NAT_RE.pagExp.test(xn); });
       if (outraPerg && est !== 'A') { nat.pagAnexar = { r: pay.r, ts: Date.now() }; nat.metodo = pay.m; return null; } // a IA responde e o código anexa o pagamento logo depois
       return pay;
     }
@@ -1795,19 +1823,20 @@ function natRoteiro(text, session) {
     if (est === 'B' || !NAT_RE.problema.test(x)) return flowF();
   }
   // pessoa quer tratar VÁRIAS coisas / não especificou, antes de qualquer explicação: caminho completo em código (abertura + encaixe geral + áudio + pedido de OK)
-  if (est === 'A' && !nat.encaixe && !nat.audExpl && NAT_RE_GERAL.test(x) && !NAT_RE.fluxoTema.test(x) && !NAT_RE.pagExp.test(x)) {
+  if (est === 'A' && !nat.encaixe && !nat.audExpl && NAT_RE_GERAL.test(x) && !NAT_RE.fluxoTema.test(x) && !NAT_RE.pagExp.test(x) && !natJaContou(session, text)) {
     console.log('🧭 Pessoa quer tratar vários assuntos: abertura + encaixe geral + áudio (em código)');
-    return { r: NAT_ABERTURA_EXPL + ' ||| ' + natEncaixeGeral(nm, text) + ' ||| [[AUDIO]]', k: 'geral' };
+    { const qG = natQuem(session, text); return { r: natAberturaQuem(qG) + ' ||| ' + natEncaixeGeral(nm, text, qG) + ' ||| [[AUDIO]]', k: 'geral' }; }
   }
   // relato do problema + pergunta de prazo/agenda juntos (na mesma mensagem ou em mensagens seguidas): acolhe, encaixe com o assunto da pessoa, reconhece a pergunta do prazo e envia o informativo
   if (est === 'A' && !nat.encaixe && !nat.audExpl && NAT_RE.prazo.test(x) && NAT_RE.problema.test(x) && !NAT_RE.pagExp.test(x)) {
     const sobra = String(text).split(/(?<=[?!.])\s+|\n+/).map(sn => sn.trim()).filter(Boolean).filter(sn => { const xs = semAcento(sn).toLowerCase(); return !/\?/.test(sn) && !NAT_RE.prazo.test(xs) && !NAT_RE.fluxoTema.test(xs); }).join('. ');
     const as = sobra ? natAssuntos(sobra) : '';
-    if (as) { console.log('🧭 Problema + pergunta de prazo juntos: encaixe + ponte do prazo + informativo (em código)'); return { r: NAT_ABERTURA_EXPL + ' ||| [[ENCAIXE: ' + as + ']] ||| ' + natFrasePrazo() + ' ||| [[INFORMATIVO]]', k: 'problema-prazo' }; }
+    if (as) { console.log('🧭 Problema + pergunta de prazo juntos: encaixe + ponte do prazo + informativo (em código)'); const qP = natQuem(session, text); return { r: natAberturaQuem(qP) + ' ||| [[ENCAIXE: ' + as + (qP ? ' | ' + qP : '') + ']] ||| ' + natFrasePrazo() + ' ||| [[INFORMATIVO]]', k: 'problema-prazo' }; }
   }
   // estágios A e B: não pula etapa; qualquer dúvida de prazo/valor/limpeza etc. vai para o fluxo de explicação
   const nUser = (session.history || []).filter(h => h.role === 'user').length;
   if (est === 'A' && curto && nUser <= 1 && /(valor|valores|preco|quanto (custa|e|sai|fica|cobra)|custa|cobra|investimento)/.test(x) && !NAT_RE.problema.test(x)) return { r: natFrase(nat, nm, 'I') + ' ||| [[INFORMATIVO]]', k: 'valor-primeira' };
+  if (est === 'B' && natCortesiaPerg(text)) { console.log('🙂 Cortesia ("e vocês?"): não é resposta ao informativo, sem resposta'); return { r: '[[SEM_RESPOSTA]]', k: 'cortesia' }; }
   if (est === 'B' && (natAfirmacaoSolta(text) || (x.length <= 80 && /(envia|enviar|manda|mandar|pode (enviar|mandar|passar|continuar|seguir|prosseguir)|segue|continua|prossiga|prosseguir|ja li|li sim|li tudo|li o|li a|li as|pode ser|vamos|bora|quero ver|quero saber|passa|me passa|certo|beleza|blz|combinado|claro|show|perfeito|otimo|sim|ta bom|esta bom|tudo bem|entendido|compreendi|compreendo)/.test(x) && !/\?/.test(x)))) return { r: '[[INFORMATIVO]]', k: 'ok-informativo' };
   if (est === 'B' && /(^|[\s.,!?])(ok|okay|oks|entendi|entendido|compreendi|pode enviar|pode mandar|pode continuar|pode seguir|envia|manda|ja li|li tudo)[\s.!]*$/.test(x.trim())) return flowF(); // dúvida + "ok" no fim: segue o fluxo (o informativo responde)
   if (est !== 'C') {
@@ -1864,7 +1893,7 @@ function natSaneia(session, resp, text) {
   if (est === 'A' && !nat.encaixe && /\[\[FOLDER\]\]/.test(r) && !/se encaixa|\[\[ENCAIXE/i.test(r)) { // a IA pulou o texto de encaixe: coloca o geral antes do folder, sem repetir a abertura
     console.log('🛡️ Faltou o texto de encaixe antes do folder: encaixe geral inserido');
     const partes = r.split('|||').map(t => t.trim()).filter(Boolean); const i = partes.findIndex(t => /\[\[FOLDER\]\]/.test(t));
-    partes.splice(i, 0, ...(partes.some(t => /entendo perfeitamente/i.test(t)) ? [] : [NAT_ABERTURA_EXPL]), natEncaixeGeral(nm, text)); r = partes.join(' ||| ');
+    { const qS = natQuem(session, text); partes.splice(i, 0, ...(partes.some(t => /entendo perfeitamente/i.test(t)) ? [] : [natAberturaQuem(qS)]), natEncaixeGeral(nm, text, qS)); r = partes.join(' ||| '); }
   }
   const gated = /\[\[(PRAZO|RESULTADO|RELATORIO|PARTICIPACAO)\]\]/.test(r) || /dias [uú]teis|prazo de \d/i.test(sem);
   if (est === 'A' && /\[\[ENCAIXE/.test(r) && (gated || /\[\[INFORMATIVO\]\]/.test(r)) && NAT_RE.prazo.test(semAcento(String(text || '')).toLowerCase())) {
@@ -1960,13 +1989,15 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   if ((filaN.get(from) || 0) > 1 && !mediaInfo && (nat.acumN || 0) < 3) { nat.acum = (nat.acum || []).concat(String(text || '')); nat.acumN = (nat.acumN || 0) + 1; console.log('🧺 Mais mensagens na fila: guardando e respondendo tudo junto (' + from + ')'); return true; }
   nat.acumN = 0;
   // A pessoa escreveu ANTES de receber o áudio/folder de explicação (mensagem que ficou na fila): não é o "OK" dela. Espera ela ler e responder; só segue se for pergunta/assunto de pagamento.
-  if (natEstagio(nat) === 'B' && recebidoEm && nat.audFim && recebidoEm < nat.audFim && !natAfirmacaoSolta(String(text || '')) && !/\?/.test(String(text || '')) && !/(pix|pagamento|pagar|valor|preco|quanto|cartao|link)/.test(semAcento(String(text || '')).toLowerCase())) {
+  if (natEstagio(nat) === 'B' && recebidoEm && nat.audFim && recebidoEm < nat.audFim && (natCortesiaPerg(text) || (!natAfirmacaoSolta(String(text || '')) && !/\?/.test(String(text || '')))) && !/(pix|pagamento|pagar|valor|preco|quanto|cartao|link)/.test(semAcento(String(text || '')).toLowerCase())) {
     console.log('⏳ Mensagem recebida antes do fim da explicação: aguardando a resposta da pessoa, sem avançar (' + from + ')');
     return true;
   }
   const ctx = await contextoCliente(from, session);
   session.ctxCliente = ctx.nota;
-  const soSite = RE_MSG_SITE.test(text) || semAcento(text).replace(/[^a-z ]/g, '').trim().split(/\s+/).length <= 3;
+  const natExtra = RE_MSG_SITE.test(text) ? natExtraPadrao(text) : String(text || '');
+  const soSite = !/\?/.test(natExtra) && semAcento(natExtra).replace(/[^a-z ]/g, ' ').trim().split(/\s+/).filter(Boolean).length <= 3;
+  if (RE_MSG_SITE.test(text) && !soSite) console.log('🧩 Mensagem padrão + outra mensagem junta: saudação curta e segue respondendo (' + from + ')');
   if (novo && !ctx.pago) {
     const sd = soSite ? NAT_SAUDACAO : NAT_SAUDACAO_CURTA;
     await sendMessage(from, sd); // 1ª saudação sai quase instantânea (como a mensagem automática do WhatsApp); o resto da conversa segue o ritmo humano
