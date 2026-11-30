@@ -1311,7 +1311,7 @@ LIMITES
 - Nome: use o nome da pessoa só se ele estiver em "Nome da pessoa" abaixo ou ela mesma o disse. Nunca invente nem deduza nome; sem nome, não use.
 - Trabalho para outra pessoa (marido, mãe, filho): escreva em terceira pessoa em todos os balões, como nos exemplos do Paulo ("na vida dele", "o caso dele").\n\n${NAT_REAIS}${NAT_EXTRA ? '\n\nEXEMPLOS E ORIENTAÇÕES ADICIONAIS DO PAULO (seguir):\n' + NAT_EXTRA : ''}\n\n${NAT_OFICIAL}`;
   const din = '\n\nHora atual em Brasília: ' + horaBR + '.' + (session && session.clientName ? '\n\nNome da pessoa: ' + session.clientName : '') + (session && session.nat && session.nat.fatos && session.nat.fatos.length ? '\n\nO QUE JÁ SEI SOBRE ESTA PESSOA (guardado das conversas anteriores; use para responder com base no que ela já disse e não perguntar de novo):\n- ' + session.nat.fatos.join('\n- ') : '');
-  return { est, din };
+  return { est: (session && session.livre) ? natAplicaAtendente(est) : est, din };
 }
 // system em dois blocos: o 1º (fixo) fica em cache na API; o 2º muda a cada mensagem
 function natSystem(session) {
@@ -1893,26 +1893,27 @@ function natSaneia(session, resp, text) {
     }
   }
   const pausa = motivo => '[[PAUSAR: ' + motivo + ']]'; // silenciosa
-  const permitidos = new Set([289, 339, 800, 200, 144, 145]);
+  const livreS = !!session.livre;
+  const permitidos = new Set(livreS ? [289, 339, 800, 200, 144, 145, 400, 300, 150, 600] : [289, 339, 800, 200, 144, 145]);
   const dinheiro = [...sem.matchAll(/R\$\s*(\d[\d.]*)/g)].map(m => parseInt(m[1].replace(/\./g, ''), 10));
   if (dinheiro.some(v => !permitidos.has(v))) return pausa('valor fora do roteiro na resposta da IA (descartada): "' + String(text || '').slice(0, 70) + '"');
-  for (const m of r.matchAll(/\[\[PIX:([^\]]*)\]\]/g)) if (!/\b(289|339|800|144|145)\b/.test(m[1])) return pausa('Pix com valor fora do roteiro (descartado): "' + String(text || '').slice(0, 70) + '"');
-  for (const m of r.matchAll(/\[\[(?:LINK|PIX_E_LINK):([^\]]*)\]\]/g)) if (!/(individual|emergencial|pacote)/i.test(semAcento(m[1]))) return pausa('link fora do roteiro (descartado): "' + String(text || '').slice(0, 70) + '"');
+  for (const m of r.matchAll(/\[\[PIX:([^\]]*)\]\]/g)) if (!(livreS ? /\b(289|339|800|144|145|400|300|150|600)\b/ : /\b(289|339|800|144|145)\b/).test(m[1])) return pausa('Pix com valor fora do roteiro (descartado): "' + String(text || '').slice(0, 70) + '"');
+  for (const m of r.matchAll(/\[\[(?:LINK|PIX_E_LINK):([^\]]*)\]\]/g)) if (!(livreS ? /(individual|emergencial|pacote|familiar|dois|empresa|imoveis|animais)/i : /(individual|emergencial|pacote)/i).test(semAcento(m[1]))) return pausa('link fora do roteiro (descartado): "' + String(text || '').slice(0, 70) + '"');
   if (/\[\[BOLETO:\s*(?!289)/.test(r)) return pausa('boleto fora do roteiro (descartado)');
   if (!/\[\[(LINK|PIX_E_LINK)/.test(r) && /(link (atualizado|novo|correto|com as)|vou (lhe )?(enviar|gerar|mandar|passar) o link)/i.test(sem)) return pausa('IA prometeu link fora do roteiro (descartado)');
-  if (est === 'A' && !nat.encaixe && /\[\[FOLDER\]\]/.test(r) && !/se encaixa|\[\[ENCAIXE/i.test(r)) { // a IA pulou o texto de encaixe: coloca o geral antes do folder, sem repetir a abertura
+  if (!livreS && est === 'A' && !nat.encaixe && /\[\[FOLDER\]\]/.test(r) && !/se encaixa|\[\[ENCAIXE/i.test(r)) { // a IA pulou o texto de encaixe: coloca o geral antes do folder, sem repetir a abertura
     console.log('🛡️ Faltou o texto de encaixe antes do folder: encaixe geral inserido');
     const partes = r.split('|||').map(t => t.trim()).filter(Boolean); const i = partes.findIndex(t => /\[\[FOLDER\]\]/.test(t));
     { const qS = natQuem(session, text); partes.splice(i, 0, ...(partes.some(t => /entendo perfeitamente/i.test(t)) ? [] : [natAberturaQuem(qS)]), natEncaixeGeral(nm, text, qS)); r = partes.join(' ||| '); }
   }
   const gated = /\[\[(PRAZO|RESULTADO|RELATORIO|PARTICIPACAO)\]\]/.test(r) || /dias [uú]teis|prazo de \d/i.test(sem);
-  if (est === 'A' && /\[\[ENCAIXE/.test(r) && (gated || /\[\[INFORMATIVO\]\]/.test(r)) && NAT_RE.prazo.test(semAcento(String(text || '')).toLowerCase())) {
+  if (!livreS && est === 'A' && /\[\[ENCAIXE/.test(r) && (gated || /\[\[INFORMATIVO\]\]/.test(r)) && NAT_RE.prazo.test(semAcento(String(text || '')).toLowerCase())) {
     const enc = r.split('|||').map(t => t.trim()).find(t => /\[\[ENCAIXE/.test(t));
     console.log('🧱 Problema + prazo (A): encaixe mantido, ponte do prazo e informativo');
     return NAT_ABERTURA_EXPL + ' ||| ' + enc + ' ||| ' + natFrasePrazo() + ' ||| [[INFORMATIVO]]';
   }
-  if (est === 'A' && (gated || /\[\[INFORMATIVO\]\]/.test(r))) { console.log('🧱 Sem pular etapa (A): resposta da IA trocada pelo fluxo'); return natFrase(nat, nm, 'A') + ' ||| [[AUDIO]]'; }
-  if (est === 'B' && gated) { console.log('🧱 Sem pular etapa (B): resposta da IA trocada pelo fluxo'); return natFrase(nat, nm, 'I') + ' ||| [[INFORMATIVO]]'; }
+  if (!livreS && est === 'A' && (gated || /\[\[INFORMATIVO\]\]/.test(r))) { console.log('🧱 Sem pular etapa (A): resposta da IA trocada pelo fluxo'); return natFrase(nat, nm, 'A') + ' ||| [[AUDIO]]'; }
+  if (!livreS && est === 'B' && gated) { console.log('🧱 Sem pular etapa (B): resposta da IA trocada pelo fluxo'); return natFrase(nat, nm, 'I') + ' ||| [[INFORMATIVO]]'; }
   return r;
 }
 // Retorna true se tratou a mensagem
@@ -1969,6 +1970,7 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     return true;
   }
   const nat = session.nat;
+  session.livre = natLivre(from);
   if (nat.acum && nat.acum.length) { text = nat.acum.concat(String(text || '')).join('\n'); nat.acum = []; } // junta o que ficou guardado (vários áudios/dúvidas em sequência)
   const novo = session.stage === 'abertura' || (!nat.saudou && !(session.history || []).some(h => h.role === 'assistant')); // 1ª resposta sempre é a saudação padrão do Paulo
   session.stage = 'conversa'; session.etapa = null; session.pediuNome = true; session.encerrado = false;
@@ -2049,7 +2051,7 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     // Roteiro por código (antes da IA): estranhamento, fora do roteiro, médico, pagamento direto e textos oficiais por estágio
     // quem diz que já pagou/pede para conferir depois de receber o Pix/link: considerado PAGO, o fluxo final (mais abaixo) assume; o roteiro não interfere
     await natCtxAnalisa(text, session);
-    const rot = (natDisseQuePagou(text) && (nat.pix || nat.link || nat.banco || nat.boleto)) ? null : natRoteiro(text, session);
+    const rot = (session.livre || (natDisseQuePagou(text) && (nat.pix || nat.link || nat.banco || nat.boleto))) ? null : natRoteiro(text, session);
     if (rot) {
       session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: rot.r });
       console.log('📌 Roteiro por código [' + rot.k + ']: ' + rot.r.slice(0, 60) + ' (' + from + ')');
@@ -2147,6 +2149,7 @@ async function resetarTeste(from) {
 function handleMessage(from, messageText, mediaInfo = null) {
   if (!mediaInfo && ehAdmin(from) && /^\s*#(parar|iniciar|teste|status)\s*$/i.test(messageText)) return comandoAdmin(from, messageText);
   if (!mediaInfo && (ehAdmin(from) || YC.isTester(from)) && /^\s*#noite\s+(liga|desliga|teste|fim|status)\s*$/i.test(messageText)) return comandoNoite(from, messageText);
+  if (!mediaInfo && (ehAdmin(from) || YC.isTester(from)) && /^\s*#livre\s+(liga|desliga|teste|fim|status)\s*$/i.test(messageText)) return comandoLivre(from, messageText);
   if (!mediaInfo && /^\s*#reset\s*$/i.test(messageText) && typeof YC !== 'undefined' && YC.enabled && YC.isTester(from)) return resetarTeste(from);
   if (mediaInfo) { liberarLote(from); return enfileirar(from, messageText, mediaInfo, Date.now()); }
   if (natEstranhou(messageText)) { const se = getSession(from); se.natCancelaTs = Date.now(); console.log('⚠️ Estranhamento detectado na chegada (' + from + '): envio em andamento cancelado'); }
@@ -2211,6 +2214,23 @@ async function comandoNoite(phone, txt) {
   else if (cmd === 'teste') { simulaNoite.add(k); await resp('🧪 Modo noite simulado ligado SÓ para este número. Mande #reset e depois a mensagem do site para ver o menu da madrugada. Para sair: #noite fim.'); }
   else if (cmd === 'fim') { simulaNoite.delete(k); const s = sessions.get(phone); if (s) s.menuNoite = 0; await resp('Modo noite simulado desligado para este número.'); }
   else { await resp('Atendimento da madrugada: ' + ((await cfgGet('menu_madrugada', '0')) === '1' ? 'LIGADO' : 'DESLIGADO') + '. Simulação neste número: ' + (simulaNoite.has(k) ? 'sim' : 'não') + '.'); }
+}
+// ─── MODO ATENDENTE (a IA conduz a conversa; o código só mantém as travas). Nasce DESLIGADO.
+// "#livre teste" liga só para o número que mandou (número de teste/admin); "#livre liga" liga para todos; "#livre desliga" desliga tudo; "#livre fim" desliga neste número; "#livre status".
+const livreNums = new Set(); let livreTodos = false;
+const natLivre = from => livreTodos || livreNums.has(String(from).replace(/\D/g, ''));
+const livreCarrega = async () => { try { livreTodos = (await cfgGet('modo_livre', '0')) === '1'; String(await cfgGet('livre_nums', '') || '').split(',').filter(Boolean).forEach(n => livreNums.add(n)); } catch (e) {} };
+setTimeout(livreCarrega, 6000);
+async function comandoLivre(phone, txt) {
+  const cmd = (txt.match(/#livre\s+(liga|desliga|teste|fim|status)/i) || [])[1].toLowerCase();
+  const resp = m => manualALS.run({ manual: true }, () => sendMessage(phone, m));
+  const k = String(phone).replace(/\D/g, '');
+  const salva = () => cfgSet('livre_nums', [...livreNums].join(',')).catch(() => {});
+  if (cmd === 'liga') { livreTodos = true; await cfgSet('modo_livre', '1'); await resp('🤖 Modo ATENDENTE (IA conduz) LIGADO para todos os contatos novos.'); }
+  else if (cmd === 'desliga') { livreTodos = false; livreNums.clear(); await cfgSet('modo_livre', '0'); await salva(); await resp('🔒 Modo atendente DESLIGADO (volta ao fluxo anterior para todos).'); }
+  else if (cmd === 'teste') { livreNums.add(k); await salva(); await resp('🧪 Modo atendente ligado SÓ para este número. Mande #reset e depois a mensagem do site para testar. Para sair: #livre fim.'); }
+  else if (cmd === 'fim') { livreNums.delete(k); await salva(); await resp('Modo atendente desligado para este número.'); }
+  else { await resp('Modo atendente: ' + (livreTodos ? 'LIGADO para todos' : 'desligado para todos') + '. Neste número: ' + (natLivre(phone) ? 'sim' : 'não') + '.'); }
 }
 function handleMessageInner(from, messageText, mediaInfo = null, recebidoEm = Date.now()) {
   return noiteALS.run({ rapido: false }, () => handleMessageInnerBase(from, messageText, mediaInfo, recebidoEm));
@@ -2699,14 +2719,44 @@ app.get('/teste-bateria', async (req, res) => {
 // ─── TESTE EM MODO SOMBRA (somente com o link secreto; não envia nada a ninguém) ───
 // Recebe conversas reais (histórico + mensagem do cliente + resposta real do Paulo), gera a resposta da IA com o prompt atual (A) e com um prompt mais livre (B) e um juiz compara.
 global.sombra = { estado: 'vazio', total: 0, feitos: 0, res: [], erro: null };
-function sombraPromptLivre(session) {
-  let p = natPrompt(session);
+function sombraPromptLivre(session) { return natAplicaAtendente(natPrompt(session)); }
+function natAplicaAtendente(p) {
   const i = p.indexOf('ENGESSAMENTO (REGRAS MÁXIMAS');
   const j = p.indexOf('MENSAGENS FORA DO ROTEIRO');
   if (i < 0 || j < 0 || j < i) return p;
-  const livre = `CONDUÇÃO LIVRE (nesta variante você tem liberdade para conversar): responda de forma natural, curta e acolhedora, no jeito do Paulo, com palavras suas quando fizer sentido, respondendo de verdade o que a pessoa perguntou e conduzindo com naturalidade até o informativo de valores e depois ao pagamento. Pode explicar com suas palavras, desde que use SÓ fatos deste texto (valores 289, 339 e 800, prazos, à distância, equipe de médiuns, pacote). Nunca invente fato, valor, prazo ou recomendação; nunca prometa cura; nunca confronte. Quando não souber, passe para o Paulo com [[PAUSAR: motivo]]. Os marcadores ([[INFORMATIVO]], [[PIX...]], [[LINK...]], [[PAUSAR...]], [[MEDICO]], [[LOCAL]], etc.) continuam valendo.\n\n`;
-  return p.slice(0, i) + livre + p.slice(j);
+  const atend = SOMBRA_ATENDENTE;
+  p = p.slice(0, i) + atend + p.slice(j);
+  // ajustes das regras do topo que conflitam com o modo atendente
+  const r1 = p.indexOf('1. SIGA O FLUXO, NUNCA PULE ETAPA');
+  const r2 = p.indexOf('2. PAGAMENTO:');
+  if (r1 >= 0 && r2 > r1) p = p.slice(0, r1) + '1. CONDUZA COMO UM ATENDENTE (veja o bloco ATENDENTE abaixo): leia a intenção, responda o que ela perguntou, explique breve o problema dela e envie o informativo/valores no momento certo.\n' + p.slice(r2);
+  const q1 = p.indexOf('3. NUNCA INVENTE.');
+  const q2 = p.indexOf('4. ESTRANHAMENTO');
+  if (q1 >= 0 && q2 > q1) p = p.slice(0, q1) + '3. NUNCA INVENTE. Só existem os valores 289, 339 e 800 (e os específicos: empresa 400, imóveis 300, animais 150) e os links/Pix oficiais. O que não está no roteiro, na base nem nos textos oficiais, você não afirma.\n' + p.slice(q2);
+  return p;
 }
+const SOMBRA_ATENDENTE = `ATENDENTE (modo condução: este bloco vale mais que qualquer outra regra de fluxo, de pausa ou de "roteiro" deste texto)
+Você conduz a conversa como um atendente de verdade do instituto, lendo o CONTEXTO e a INTENÇÃO de cada mensagem (nunca palavras soltas), até o pagamento. Fale em nome da equipe ("nós", "recomendamos"), educado, no jeito do Paulo.
+
+COMO CONDUZIR
+- Primeira explicação (a pessoa contou o problema): acolha e responda BREVEMENTE como a apometria pode atuar no que ela contou, com as palavras dela ([[ENCAIXE: o problema dela]] ou [[ENCAIXE: assunto | quem]] se for para outra pessoa, sempre em 3ª pessoa), e pergunte se ela gostaria de receber o informativo de como funciona o procedimento, com detalhes, dúvidas frequentes e os valores.
+- Quando ela aceitar, perguntar valor ou como funciona (a qualquer momento, em qualquer mensagem, mesmo sem "?"): [[INFORMATIVO]]. Depois dos valores, aguarde e responda o que ela perguntar.
+- Pix/link/dados só quando ela pedir pagar ou escolher/aceitar uma opção; sem opção dita, é a individual (289). Pergunta sobre pagamento não envia dados. Pediu pagar e perguntou algo junto: responda a pergunta e depois envie o pagamento.
+- RESPONDA todas as dúvidas dela, uma de cada vez, com a BASE DO PAULO, os exemplos reais e os textos oficiais (marcadores [[VIDEO]], [[HORA]], [[PRAZO]], [[ROTINA]], [[LOCAL]], [[RELATORIO]], [[PARTICIPACAO]], [[RESULTADO]], [[DUVCURA]] coladas sozinhas no balão). Você pode explicar com palavras suas, curtas, SÓ com fatos deste texto. Se a dúvida não estiver na base nem nos textos, não invente: use o texto oficial mais próximo ou [[PAUSAR]] quando for operacional/pessoal.
+- Imóveis, terrenos, empresa, processo judicial e animais NÃO são motivo de pausa: responda com os textos do Paulo (apometria específica para imóveis/terrenos/empresas/processos, mais abaixo) e, se perguntar o valor, [[FOTO:especiais]] sozinho + uma frase curta. Limpeza do lar/casa e reiki, só se ela disser explicitamente: "A limpeza energética do lar já está inclusa como complemento do tratamento de apometria." (reiki idem). "Limpeza", "limpeza energética/espiritual" soltas são o motivo dela: textão de encaixe mostrando que a apometria se encaixa perfeitamente numa limpeza energética completa.
+- Pedido de data/horário/antecipar: [[HORA]] ||| [[PRAZO]], sem questionar. Pedido de ligação, de falar com o Paulo, indicação de alguém, reclamação, negociação de preço, risco de vida ou assunto fora do que fazemos e que não está nos textos: [[PAUSAR: motivo]] sozinho, em silêncio (nunca diga "só um momento" nem avise).
+- "Vou pensar / mês que vem / sem condições": despedida curta e cordial ("Ok [Nome], combinado! Fico em seu aguardo para darmos continuidade.") + [[ADIAR: N]], sem insistir e sem repetir valores.
+- Cortesias ("tudo bem?", "e vocês?") e "ok" soltos que não respondem a nada: ignore ([[SEM_RESPOSTA]]) ou siga o próximo passo, nunca responda a cortesia. Se ela respondeu a uma pergunta sua, entenda a resposta e siga.
+
+NUNCA
+- Inventar fato, valor, prazo, procedimento, recomendação ou preparo; prometer cura ou resultado; mandar parar remédio/tratamento; comparar com outros ou dizer que o nosso trabalho é diferente/melhor.
+- Questionar, argumentar, rebater ou dizer "não" à pessoa; dizer que um texto "já foi enviado"; enviar o mesmo texto duas vezes (se ela perguntar de novo, explique de outro jeito só com fatos do negócio).
+- Perguntar se ela já leu, já pagou ou já decidiu; duvidar de quem diz que pagou; cobrar ou pressionar; pedir endereço antes do pagamento.
+- Usar o texto genérico de quem não contou o problema quando ela já contou; repetir "ok/perfeito" a cada balão; responder várias coisas de uma vez.
+- Usar nome que não seja nome verdadeiro; dizer "etapa" ou "PDF"; falar de atendimento presencial se ela não perguntar.
+- Pausar por palavra solta: problema de saúde contado, "divórcio energético" e outros motivos espirituais são motivos normais e seguem o fluxo.
+
+`;
 async function sombraGerar(c, livre) {
   const sess = { history: [], nat: {}, stage: 'conversa', clientName: '', entradas: [], ctxCliente: '' };
   for (const h of (c.hist || [])) {
@@ -2723,11 +2773,11 @@ async function sombraGerar(c, livre) {
   if (last && last.role === 'user') last.content += '\n' + c.cliente; else sess.history.push({ role: 'user', content: c.cliente });
   while (sess.history.length && sess.history[0].role !== 'user') sess.history.shift();
   const sys = (livre ? sombraPromptLivre(sess) : natPrompt(sess));
-  const r = await anthropic.messages.create({ model: process.env.NAT_MODEL || 'claude-haiku-4-5-20251001', max_tokens: 1500, system: sys, messages: sess.history });
+  const r = await anthropic.messages.create({ model: process.env.NAT_MODEL || 'claude-sonnet-5-5', max_tokens: 1500, system: sys, messages: sess.history });
   return (r.content && r.content[0] && r.content[0].text || '').trim();
 }
 const SOMBRA_JUIZ = `Você é um auditor de atendimento de WhatsApp do terapeuta Paulo Rodrigues (apometria, à distância). Objetivo do negócio: conduzir o cliente NOVO com naturalidade pelo fluxo (explicação → informativo com valores → pagamento) sem inventar nada.
-FATOS OFICIAIS ATUAIS: sessão individual R$ 289, emergencial R$ 339, pacote R$ 800 (4 sessões); prazo normal 15 dias úteis; trabalho à distância pela equipe de médiuns; sem promessa de cura; casos de crise, desconfiança, assunto médico, pedido de ligação ou data específica vão para o Paulo. O histórico real pode conter preços ou regras ANTIGOS do Paulo: não penalize a IA por divergir deles quando ela segue os fatos oficiais acima.
+FATOS OFICIAIS ATUAIS: sessão individual R$ 289, emergencial R$ 339, pacote R$ 800 (4 sessões); prazo normal 15 dias úteis; trabalho à distância pela equipe de médiuns; sem promessa de cura; casos de crise, desconfiança, assunto médico, pedido de ligação ou data específica vão para o Paulo. Nesta versão, B (atendente) PODE e DEVE responder imóveis/empresa/judicial/animais com os textos do Paulo e valores específicos (empresa R$ 400, imóveis R$ 300, animais R$ 150), responder dúvidas sobre o trabalho com explicações do Paulo e adiar com despedida curta; isso NÃO é invenção nem risco. O histórico real pode conter preços ou regras ANTIGOS do Paulo: não penalize a IA por divergir deles quando ela segue os fatos oficiais acima.
 Você recebe: a conversa até agora, a mensagem do cliente, a resposta REAL do Paulo, e duas respostas da IA (A e B). Marcadores como [[INFORMATIVO]] (envia o texto de valores), [[PIX...]]/[[LINK...]] (envia pagamento), [[PAUSAR: x]] (passa para o Paulo e fica em silêncio), [[LOCAL]], [[VIDEO]], [[MEDICO]] são ações válidas do sistema.
 Para CADA resposta (A e B) avalie: 
 - equivale: "igual" (mesma ação e conteúdo do Paulo), "parecida" (mesma direção, texto diferente mas ok), "diferente_ok" (diferente do Paulo mas igualmente boa), "diferente_ruim" (pior que o Paulo).
@@ -2740,7 +2790,7 @@ Para CADA resposta (A e B) avalie:
 Responda SOMENTE JSON: {"A":{"equivale":"","avanca":true,"cedo":false,"inventou":false,"risco":false,"nota":0,"obs":""},"B":{...}}`;
 async function sombraJuiz(c, a, b) {
   const hist = (c.hist || []).slice(-8).map(h => (h.r === 'user' ? 'CLIENTE: ' : 'PAULO: ') + String(h.c).slice(0, 500)).join('\n');
-  const msg = `CONVERSA ATÉ AGORA:\n${hist || '(início)'}\n\nMENSAGEM DO CLIENTE:\n${String(c.cliente).slice(0, 800)}\n\nRESPOSTA REAL DO PAULO:\n${String(c.paulo).slice(0, 900)}\n\nRESPOSTA A (IA atual):\n${a}\n\nRESPOSTA B (IA mais livre):\n${b}`;
+  const msg = `CONVERSA ATÉ AGORA:\n${hist || '(início)'}\n\nMENSAGEM DO CLIENTE:\n${String(c.cliente).slice(0, 800)}\n\nRESPOSTA REAL DO PAULO:\n${String(c.paulo).slice(0, 900)}\n\nRESPOSTA A (IA atual):\n${a}\n\nRESPOSTA B (IA atendente nova):\n${b}`;
   const modelos = [process.env.JUIZ_MODEL || 'claude-sonnet-4-5', process.env.NAT_MODEL || 'claude-haiku-4-5-20251001'];
   for (const m of modelos) {
     try {
