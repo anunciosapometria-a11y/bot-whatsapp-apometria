@@ -2023,9 +2023,19 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     } }
   // Só responde quem chega pela mensagem padrão do site ("vim através do site", com Ref.); "bom dia" e mensagens avulsas ficam sem resposta
   if (novo && !RE_MSG_SITE.test(text || '') && !/\bref\.?\s*:?\s*\d{3,}/i.test(text || '')) {
-    console.log('🔕 Mensagem avulsa sem mensagem do site: sem resposta (' + from + ')');
-    session.natSilencio = Date.now();
-    return true;
+    // Decisão 30/11: contato NOVO sem a mensagem de referência do site ("oi", "bom dia", "você faz apometria?") também é respondido (abertura padrão + pergunta). Silêncio só para mídia sem texto e para quem já é cliente/já conversou (cliente antigo).
+    let antigoAv = false;
+    const testerAv = ehAdmin(from) || (YC.enabled && (YC.ehFixoTeste(from) || YC.isTester(from)));
+    if (!testerAv && pool) { try {
+      const q1 = await pool.query("SELECT 1 FROM messages WHERE phone = $1 AND direction = 'out' LIMIT 1", [from]); antigoAv = q1.rows.length > 0;
+      if (!antigoAv) { const q2 = await pool.query('SELECT funil FROM conversations WHERE phone = $1', [from]); antigoAv = !!(q2.rows[0] && q2.rows[0].funil && q2.rows[0].funil !== 'novo'); }
+    } catch (e) { antigoAv = true; } }
+    if (mediaInfo || antigoAv || !String(text || '').trim()) {
+      console.log('🔕 Mensagem avulsa sem mensagem do site: sem resposta (' + (antigoAv ? 'cliente antigo' : mediaInfo ? 'mídia' : 'vazia') + ') (' + from + ')');
+      session.natSilencio = Date.now();
+      return true;
+    }
+    console.log('👋 Mensagem avulsa de contato novo: responde com a abertura padrão (' + from + ')');
   }
   // DDD 17 (região do Paulo): por enquanto só a saudação inicial; o restante é atendido por ele. Exceção: números de teste e de administração.
   const ddd17 = (() => { const d = String(from || '').replace(/\D/g, ''); return (d.startsWith('55') ? d.slice(2, 4) : d.slice(0, 2)) === '17'; })();
