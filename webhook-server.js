@@ -1079,7 +1079,8 @@ function setPausado(phone, pausado) {
 
 // ─── MODO NATURAL (atendimento no estilo do Paulo, sem menus) ─────────────────
 // Ligado por configuração: modo_bot = 'natural' (todos) ou natural_fones = lista de números de teste.
-const NAT_SAUDACAO = 'Olá, seja bem-vinda(o). Sou Paulo Rodrigues, especialista em apometria. O que você gostaria de trabalhar na sessão?';
+const NAT_SAUDACAO = "Olá, seja bem-vindo à Apometria Brasil e agradecemos o seu contato.\n\nO Instituto Apometria Brasil é especializado na realização de apometria, investigação espiritual, corte de vínculos energéticos e desobsessões, com coordenação do apometra Paulo Rodrigues.\n\nNeste atendimento você pode tirar suas dúvidas, receber os detalhes do procedimento e realizar o seu agendamento.";
+const NAT_SAUDACAO_PERG = 'O que está acontecendo e o que você gostaria de trabalhar na sessão? Assim podemos lhe orientar melhor.';
 const NAT_LOCAL = 'Te explicando melhor, nós somos de São José do Rio Preto-SP, apesar de também realizarmos a apometria presencial, nossos trabalhos são realizados em sua grande maioria a distância e para todo o Brasil e exterior. Para esse tipo de trabalho não tem a necessidade do consulente estar presente, uma vez que a conexão com o corpo astral é feita através de diversas informações que colhemos em nosso questionário inicial, minha sensibilidade como médium e também através do auxílio dos mentores espirituais presentes na sessão e para estes a barreira de espaço não tem nenhuma representatividade.';
 const NAT_VIDEO = 'Te explicando melhor, no caso do trabalho de apometria em si, ocorre através de uma sessão sensitivo/mediúnica em equipe. O consulente não participa efetivamente no momento da apometria. Após o término da sessão eu reúno as informações e entro em contato para realizar os envios com os relatórios finais e conclusão do caso.';
 const NAT_HORA = 'Nós não costumamos avisar e nem recomendamos que você saiba a hora exata da sessão de apometria pelo motivo de que possíveis entidades obsessoras ou influenciações que possam estar presentes no seu campo ou da casa também se preparam contra o nosso trabalho, por incrível que pareça! Por esse motivo e por estratégia passamos que ao final do prazo estipulado, todas as etapas do trabalho serão concluídas.';
@@ -1092,7 +1093,7 @@ const NAT_RESULTADO = ['Notamos que, quando se trata de fatores externos como ob
 const NAT_OK_INFO = 'Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?';
 const NAT_OK_OUVIR = 'Assim que ouvir me mande um OK para que eu possa lhe enviar mais informações. Grato.'; // depois de áudio
 const NAT_OK_VER_OUVIR = 'Assim que ver e ouvir me mande um OK para que eu possa lhe enviar mais informações. Grato.'; // imagem + áudio
-const NAT_SAUDACAO_CURTA = 'Olá, seja bem-vinda(o). Sou Paulo Rodrigues, especialista em apometria.';
+const NAT_SAUDACAO_CURTA = NAT_SAUDACAO;
 const NAT_INFORMATIVO = "*Como é realizado o trabalho e como o tratamento funciona -*\n\n📖 Primeiramente é feito um questionário inicial (cerca de 15 a 20 minutos) com perguntas sobre o seu caso, dos seus estados físicos, mentais, espiritual, emocional e quais outras questões você deseja que seja trabalhado. Após colher as suas queixas faço um estudo profundo para trabalhar da melhor maneira no seu caso.\n\n\n✨ Não há a necessidade de você estar presente ou assistir o trabalho, pois não acrescenta e nem influencia na eficiência ou nos resultados. O mesmo é feito por ligação do caso, nome, endereço, data de nascimento, entre dados que serão colhidos no relatório inicial. Após o trabalho te envio o relatório completo da sessão com grande nível de detalhes.\n\n\n📅 No dia da realização do trabalho, você pode ter sua rotina normal, de trabalho, estudo ou outra atividade à qual tenha que se dedicar.\n\n\n📑 Trabalho com suas personalidades múltiplas, vidas passadas, obsessores, quebra de trabalhos/magias, sub personalidades, entidades, além de todas a ferramentas a disposição durante a apometria, para fatos que venham aparecer durante a realização do trabalho que possam ser captadas ou visualizadas através da minha sensibilidade.\n\n\n✨ O tratamento é feito totalmente a distância, através do seu nome, caso e endereço é feita a abertura do duplo etérico e dos corpos fluídicos e a conexão com o seu Eu divino, sua personalidade e psiquismo.\n\n\n🗓️ O trabalho todo e relatório final é concluído e enviado em até no máximo 15 dias úteis.\n\n\n🗒️ Faço um relatório detalhado e minucioso no final do trabalho através de áudios, explicando todos os aspectos que foram trabalhados e encontrados durante a realização, além de mensagens ou conselhos deixados para você através das equipes espirituais.\n\n\n🧘 Em alguns casos através de minha experiência envio dicas e exercícios específicos para que a própria pessoa dê continuidade ao seu processo de tratamento, cultivando assim uma atmosfera energética e espiritual sadia durante a sua jornada.\n\n\n❕ Sempre aproveito a oportunidade para na *primeira* realização de apometria, também realizar *gratuitamente* a limpeza energética do lar e envio de Reiki à distância. Estas atividades ficam como *bônus* de atendimento 👍\n\n\n📳 Fico a sua disposição para acolhimento pessoal após a realização do tratamento, para dúvidas que possam surgir, de forma gratuita.";
 const NAT_PAGAMENTO = "*Sobre o Pagamento*\n\n\n Valor à vista:\n✅ *R$289,00* (15 dias úteis)\n(Pix / Transferência /Depósito/2x sem juros no cartão)\n\n\n*Emergencial* (Realização em até 08 dias úteis) : *R$ 339,00* (Pix / Transferência / Depósito/2x sem juros no cartão)\n\n\n*Pacote* A partir de 4x sessões de apometria individuais ou para a família\n✅ *R$200,00* cada trabalho.     (Pix / Transferência /Depósito/4x sem juros no cartão)\n\n\n*OBS:* 👉 O pagamento funciona como a confirmação do agendamento e para a realização do trabalho.\n\n______\n\nPara pagamento:\n\n\n\n👉 Solicite o Pix ou Link para pagamento via cartão.\n\n_____";
 const NAT_FIXOS = { local: NAT_LOCAL, video: NAT_VIDEO, hora: NAT_HORA, rotina: NAT_ROTINA, relatorio: NAT_RELATORIO, participacao: NAT_PARTICIPACAO, prazo: NAT_PRAZO, medico: NAT_MEDICO, resultado: NAT_RESULTADO, formaspag: NAT_PAGAMENTO };
@@ -1439,6 +1440,8 @@ function natSepara(txt) {
     .replace(/(possibilidades nesse caso\.)\s+(?=\S)/gi, '$1|||')
     .split('|||').map(p => p.trim()).filter(p => p && !/^Assim que (ler|ouvir|ver)( e ouvir)? me mande um OK/i.test(p));
 }
+const NAT_SEM_AUDIO = true; // áudios gravados do Paulo desligados (volta ao normal trocando para false)
+const NAT_AVISO_ENVIO = 'Vou lhe enviar o informativo com os detalhes de como funciona o procedimento e os valores, junto com algumas orientações. Segue abaixo 👇';
 const NAT_AVISO_INFO = /vou (lhe )?(enviar|mandar)[^.!?\n]{0,60}(informativo|material|valores|detalhes)|segue abaixo|segue o informativo/i;
 const NAT_VALOR = { individual: '289,00 - Sessão de Apometria', emergencial: '339,00 - Sessão de Apometria Emergencial', pacote: '800,00 - Pacote 4 sessões de Apometria' };
 // A pessoa AFIRMA que já pagou ("já fiz o pagamento", "paguei", "feito"): o bot confia e segue o fluxo
@@ -1531,20 +1534,16 @@ async function natEnviarInner(to, session, bruto, opcoes) {
       return mm[1] === 'LINK' ? natPagRecente(nat, 'link', ch) : (natPagRecente(nat, 'pix', NAT_VALOR[ch]) || natPagRecente(nat, 'link', ch)); };
     if (partes.some(dupPag)) partes = partes.filter(x => /\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x) || !/(segue abaixo|vou lhe enviar|dados banc[aá]rios|op[cç][õo]es para o pagamento|link para o pagamento)/i.test(x));
   }
-  // o áudio gravado do informativo já diz que o material vai ser enviado: some o aviso em texto ("vou lhe enviar o informativo... segue abaixo")
-  if (partes.some(x => /\[\[INFORMATIVO\]\]/.test(x)) && (!nat.info || Date.now() - nat.info > 180000)) {
-    partes = partes.filter(x => /\[\[INFORMATIVO\]\]/.test(x) || !NAT_AVISO_INFO.test(x.replace(/\[\[[^\]]*\]\]/g, '')));
-    partes = partes.map(x => /\[\[INFORMATIVO\]\]/.test(x) && NAT_AVISO_INFO.test(x.replace(/\[\[[^\]]*\]\]/g, '')) ? '[[INFORMATIVO]]' : x);
-  }
   let primeiro = true; let pausar2 = false; let motivoPausa2 = ''; let encerra = false;
   let okAntes = opcoes.pessoaDisseOk || false; { const ul = (nat.saidas || []).slice(-1)[0]; if (ul && Date.now() - ul.ts < 300000 && /^ok\b/i.test(ul.t)) okAntes = true; }
   if (/primeira parte/i.test(bruto)) nat.duas = true;
   for (let p of partes) {
     const citar = /^\[\[CITAR\]\]/.test(p) || (opcoes.citarPrimeiro && primeiro); p = p.replace(/\[\[CITAR\]\]/g, '').trim();
     const blocos = [];
+    if (/\[\[FORMASPAG\]\]/.test(p) && (!nat.info || Date.now() - nat.info > 180000)) p = p.replace(/\[\[FORMASPAG\]\]/g, '[[INFORMATIVO]]'); // valores NUNCA saem sozinhos: sempre junto do texto de como funciona, com aviso e orientações
     if (/\[\[INFORMATIVO\]\]/.test(p)) {
       const resto = p.replace(/\[\[INFORMATIVO\]\]/g, '').trim(); if (resto) blocos.push({ t: resto });
-      if (!nat.info || Date.now() - nat.info > 180000) { nat.info = Date.now(); session.viuValores = true; blocos.push({ t: NAT_INFORMATIVO, colado: true }, { t: NAT_PAGAMENTO, colado: true }, ...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // texto, valores e PDF primeiro; UM áudio só (diferenciais) no fim; sem foto e sem áudio de valores
+      if (!nat.info || Date.now() - nat.info > 180000) { nat.info = Date.now(); session.viuValores = true; if (!(resto && NAT_AVISO_INFO.test(resto))) blocos.push({ t: NAT_AVISO_ENVIO }); blocos.push({ t: NAT_INFORMATIVO, colado: true }, { t: NAT_PAGAMENTO, colado: true }, ...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // texto, valores e PDF primeiro; UM áudio só (diferenciais) no fim; sem foto e sem áudio de valores
     } else if (/\[\[DUVCURA\]\]/.test(p)) {
       // pergunta se tem solução/cura: explica com o texto oficial de saúde (sem prometer cura, sem avisos), depois retoma a pergunta do informativo
       const rxC = await natReexplica('cura', session, natEncaixeLongo('saúde física', ''));
@@ -1628,6 +1627,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
         primeiro = false; continue;
       }
       if (b.audio) { // áudio gravado do Paulo (ogg/opus = aparece como mensagem de voz com as ondinhas)
+        if (NAT_SEM_AUDIO) { console.log('🔇 Áudio gravado do Paulo desativado (só texto): ' + (b.label || b.audio)); continue; } // decisão 30/11: o bot não envia mais áudios do Paulo
         if (natMadrugada()) { console.log('🌙 Madrugada (00h-06h): áudio não enviado, só texto.'); continue; }
         await natEspera2(session, natRand(5000, 9000) + Math.round(Math.min((b.seg || 20) * 1000 * 0.7, 110000) * natCfg.vel)); // o tempo de "gravar" um áudio de N segundos
         const okA = await sendAudioLink(to, PUBLIC_BASE + '/media/' + b.audio);
@@ -1909,6 +1909,30 @@ function natSaneia(session, resp, text) {
   }
   const pausa = motivo => '[[PAUSAR: ' + motivo + ']]'; // silenciosa
   const livreS = !!session.livre;
+  if (livreS && !nat.info && !(nat.ofertasInfo > 0) && /\[\[INFORMATIVO\]\]/.test(r)) { // MODO ATENDENTE: ainda NÃO ofereceu o informativo e a pessoa não pediu valores/informativo nesta mensagem: nunca despeja o informativo; tira e termina com a pergunta de oferecimento
+    const txp = semAcento(String(text || '')).toLowerCase();
+    const pediu = /(valor|valores|preco|quanto (custa|e|sai|fica|cobra|seria)|\bcusta\b|cobra|investimento|informativo|forma(s)? de pagamento|parcel|\bpix\b|pagar|pagamento|pode (me )?(enviar|mandar)|manda(r)? (os |o )?(valores|informativo|detalhes)|quero (receber|saber os valores)|tabela)/.test(txp);
+    const pediuExpl = /(informativo|pode (me )?(enviar|mandar)|manda(r)? (os |o )?(valores|informativo|detalhes)|quero (receber|saber os valores)|forma(s)? de pagamento|parcel|\bpix\b|pagar)/.test(txp);
+    const primContato = (session.history || []).filter(m => m.role === 'user').length <= 2;
+    if (!pediu || (pediu && !pediuExpl && primContato && natRelatoComProblema(txp))) { // problema + valor juntos no 1º contato: primeiro explica e oferece (avisando que o informativo traz os valores); nunca despeja tudo
+      console.log('🚫 Modo atendente: [[INFORMATIVO]] sem pedido e sem oferecimento anterior — removido, termina oferecendo (' + String(text || '').slice(0, 50) + ')');
+      let ps = r.split('|||').map(t => t.trim()).filter(Boolean).filter(t => !/\[\[INFORMATIVO\]\]/.test(t) && !NAT_AVISO_INFO.test(t.replace(/\[\[[^\]]*\]\]/g, '')));
+      if (!ps.some(t => /informativo/i.test(t.replace(/\[\[[^\]]*\]\]/g, '')) && /\?/.test(t))) ps.push(NAT_OK_INFO);
+      r = ps.join(' ||| ');
+    }
+  }
+  { // REGRA: valor em R$ NUNCA solto em texto da IA: só dentro do informativo (aviso + como funciona + valores + orientações)
+    const mk = /\[\[(INFORMATIVO|PIX|LINK|PIX_E_LINK|BOLETO|BANCO|FORMASPAG)/.test(r);
+    if (!mk && /R\$\s*\d/.test(sem)) {
+      const txv = semAcento(String(text || '')).toLowerCase();
+      const pedV = /(valor|valores|preco|quanto (custa|e|sai|fica|cobra|seria)|\bcusta\b|cobra|investimento|forma(s)? de pagamento|parcel|tabela)/.test(txv);
+      console.log('🛡️ Valor solto na resposta da IA: trocado pelo informativo completo/oferta (' + String(text || '').slice(0, 50) + ')');
+      let ps = r.split('|||').map(t => t.trim()).filter(Boolean).filter(t => !/R\$\s*\d/.test(t.replace(/\[\[[^\]]*\]\]/g, '')));
+      if (pedV && (!nat.info || Date.now() - nat.info > 180000)) ps.push('[[INFORMATIVO]]');
+      else if (!nat.info && !ps.some(t => /informativo/i.test(t) && /\?/.test(t))) ps.push(NAT_OK_INFO);
+      r = ps.join(' ||| ');
+    }
+  }
   const permitidos = new Set(livreS ? [289, 339, 800, 200, 144, 145, 400, 300, 150, 600] : [289, 339, 800, 200, 144, 145]);
   const dinheiro = [...sem.matchAll(/R\$\s*(\d[\d.]*)/g)].map(m => parseInt(m[1].replace(/\./g, ''), 10));
   if (dinheiro.some(v => !permitidos.has(v))) return pausa('valor fora do roteiro na resposta da IA (descartada): "' + String(text || '').slice(0, 70) + '"');
@@ -2027,9 +2051,13 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   if (RE_MSG_SITE.test(text) && !soSite) console.log('🧩 Mensagem padrão + outra mensagem junta: saudação curta e segue respondendo (' + from + ')');
   if (novo && !ctx.pago) {
     const sd = soSite ? NAT_SAUDACAO : NAT_SAUDACAO_CURTA;
-    await sendMessage(from, sd); // 1ª saudação sai quase instantânea (como a mensagem automática do WhatsApp); o resto da conversa segue o ritmo humano
+    { const logoArqN = acharFoto('logo'); const logoUrlN = logoArqN ? `${PUBLIC_BASE}/media/${logoArqN}` : LOGO_URL; // mesma imagem horizontal do instituto do atendimento da madrugada, com a abertura como legenda
+      const imgOkN = logoUrlN ? await sendImage(from, logoUrlN, sd) : false; if (imgOkN) await saveMessage(from, 'out', sd); else await sendMessage(from, sd); }
+    // 1ª saudação sai quase instantânea (como a mensagem automática do WhatsApp); o resto da conversa segue o ritmo humano
     nat.saudou = Date.now(); nat.saidas = (nat.saidas || []).concat({ t: sd, ts: Date.now() }).slice(-12);
-    session.history.push({ role: 'user', content: text }, { role: 'assistant', content: sd });
+    let sdH = sd;
+    if (soSite) { await sleep(2500); await sendMessage(from, NAT_SAUDACAO_PERG); nat.saidas = nat.saidas.concat({ t: NAT_SAUDACAO_PERG, ts: Date.now() }).slice(-12); sdH = sd + '\n\n' + NAT_SAUDACAO_PERG; } // só a mensagem do site: abertura do instituto e, em seguida, a pergunta do que quer tratar
+    session.history.push({ role: 'user', content: text }, { role: 'assistant', content: sdH });
     await upsertConversation(from, session.clientName, session.stage);
     if (soSite || so17) return true;
     session.history.pop(); session.history.pop();
@@ -2763,7 +2791,7 @@ FATOS DO TRABALHO DO PAULO (use SÓ estes fatos para explicar como a apometria s
 - Em problema de saúde física: a apometria atua no campo energético e espiritual, e o que é tratado nesse plano pode refletir também no corpo físico; NÃO prometemos cura e NÃO substituímos o médico (só falar disso se a pessoa perguntar).
 
 COMO CONDUZIR (nada de texto padrão longo, marcador [[ENCAIXE]], [[FOLDER]] ou [[AUDIO]] neste modo):
-1) Primeira vez que a pessoa conta o problema: um balão de cumprimento pelo horário ("Oi [Nome], boa tarde." / sem nome: "Oi, boa tarde."; nunca peça o nome), depois acolha em UMA frase curta com as palavras dela e explique, em 2 a 3 balões curtos e naturais, COMO a apometria se encaixa NO CASO DELA, usando os fatos acima (escolha só os que combinam com o que ela contou; não despeje todos). Sem prometer cura, sem falar de médico/remédio, sem dar conselho. Termine OFERECENDO: "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?". Se for para outra pessoa, tudo em 3ª pessoa ("dele", "do seu marido").
+1) Primeira vez que a pessoa conta o problema: um balão de cumprimento pelo horário ("Oi [Nome], boa tarde." / sem nome: "Oi, boa tarde."; nunca peça o nome), depois acolha em UMA frase curta com as palavras dela e explique, em 2 a 3 balões curtos e naturais, COMO a apometria se encaixa NO CASO DELA, usando os fatos acima (escolha só os que combinam com o que ela contou; não despeje todos). Sem prometer cura, sem falar de médico/remédio, sem dar conselho. Termine OFERECENDO: "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?". NUNCA envie [[INFORMATIVO]] nessa primeira explicação: o informativo só sai DEPOIS que ela aceitar. A mensagem padrão do site ("vim através do site... gostaria de mais detalhes sobre o procedimento, valores e opções de agendamento") é só o começo da conversa e NÃO é pedido de valores: ignore essa parte. Se for para outra pessoa, tudo em 3ª pessoa ("dele", "do seu marido").
 2) Só cumprimentou, sem dizer o que quer: cumprimente e pergunte curto o que ela gostaria de trabalhar. Resposta genérica ("tudo", "geral", "não sei"): explique em 2 balões que tratamos todos os campos (físico, mental, emocional, espiritual) e ofereça o informativo. "Não sei mais o que fazer" é desabafo, não é resposta genérica: acolha e use o que ela contou.
 0) LIMITE: ofereça o informativo (pergunta "Gostaria de receber...?") SÓ UMA VEZ na conversa inteira. Depois disso NUNCA pergunte de novo: responda o que ela perguntar e aguarde. Só envie o [[INFORMATIVO]] de novo/sem ela aceitar quando fizer sentido no assunto: quando ela perguntar algo que está DETALHADO no informativo (valores, preço, formas de pagamento, parcelamento, pacote, emergencial, prazo/quando fica pronto, como é o questionário ou o relatório, o bônus de limpeza do lar/reiki, como o tratamento funciona em detalhes). Aí responda em uma frase e aproveite: "Ok [Nome], vou lhe enviar o informativo, que explica isso em detalhes. Segue abaixo 👇" ||| [[INFORMATIVO]]. Dúvidas simples de sim/não (para outra pessoa?, preciso estar presente?, é à distância?, é seguro?) são só respondidas, sem enviar o informativo.
 3) DÚVIDAS (para outra pessoa?, funciona à distância?, preciso estar presente?, é seguro?, serve para o meu caso?, quem faz?): RESPONDA a dúvida de forma simples e natural, com os fatos das ORIENTAÇÕES OFICIAIS e da BASE DO PAULO (ou com o marcador oficial quando existir: [[VIDEO]], [[LOCAL]], [[HORA]], [[ROTINA]], [[PRAZO]], [[RELATORIO]], [[PARTICIPACAO]], [[RESULTADO]], [[DUVCURA]], sozinho no balão), e DEPOIS, se ainda não ofereceu, pergunte se gostaria de receber o informativo. Dúvida simples NÃO dispara o informativo. Ele sai quando ela ACEITAR o oferecimento (sim, pode, quero, ok depois da sua pergunta), pedir valores/preço/quanto custa, pedir o informativo, ou perguntar algo que o informativo detalha (veja o item 0).
@@ -2775,8 +2803,8 @@ const SOMBRA_ATENDENTE = `ATENDENTE (modo condução: este bloco vale mais que q
 Você conduz a conversa como um atendente de verdade do instituto, lendo o CONTEXTO e a INTENÇÃO de cada mensagem (nunca palavras soltas), até o pagamento. Fale em nome da equipe ("nós", "recomendamos"), educado, no jeito do Paulo.
 
 COMO CONDUZIR
-- Primeira explicação (a pessoa contou o problema): acolha e explique, com suas palavras e só com os FATOS DO TRABALHO, como a apometria se encaixa no caso dela (sem o texto padrão e sem [[ENCAIXE]]), e pergunte se ela gostaria de receber o informativo de como funciona o procedimento, com detalhes, dúvidas frequentes e os valores. Para outra pessoa, sempre em 3ª pessoa.
-- [[INFORMATIVO]] só quando ela ACEITAR o oferecimento, pedir valores/preço/quanto custa (em qualquer momento, mesmo sem "?"), pedir o informativo ou perguntar algo que ele detalha (valores, formas de pagamento, prazo, relatório, questionário, pacote). O oferecimento é UMA vez só. Dúvida (para outra pessoa?, como funciona?, à distância?) NÃO dispara o informativo: responda a dúvida e depois ofereça. Depois dos valores, aguarde e responda o que ela perguntar.
+- Primeira explicação (a pessoa contou o problema; NUNCA com [[INFORMATIVO]] junto: só oferecer): acolha e explique, com suas palavras e só com os FATOS DO TRABALHO, como a apometria se encaixa no caso dela (sem o texto padrão e sem [[ENCAIXE]]), e pergunte se ela gostaria de receber o informativo de como funciona o procedimento, com detalhes, dúvidas frequentes e os valores. Se ela perguntou o valor junto com o problema: explique, diga que os valores estão no informativo e que você envia em seguida, e pergunte se pode enviar (NUNCA o valor em R$ solto no texto). Para outra pessoa, sempre em 3ª pessoa.
+- [[INFORMATIVO]] só quando ela ACEITAR o oferecimento, pedir valores/preço/quanto custa (em qualquer momento, mesmo sem "?"), pedir o informativo ou perguntar algo que ele detalha (valores, formas de pagamento, prazo, relatório, questionário, pacote). REGRA INVIOLÁVEL: antes de enviar o informativo, SEMPRE avise em uma frase que está enviando o informativo com os detalhes do procedimento e os valores, com orientações (\"Vou lhe enviar o informativo com os detalhes e os valores. Segue abaixo 👇\"). Valor NUNCA vai separado do texto de como funciona: valores só por [[INFORMATIVO]] (os dois juntos + orientações), nunca digitados por você. O oferecimento é UMA vez só. Dúvida (para outra pessoa?, como funciona?, à distância?) NÃO dispara o informativo: responda a dúvida e depois ofereça. Depois dos valores, aguarde e responda o que ela perguntar.
 - Pix/link/dados só quando ela pedir pagar ou escolher/aceitar uma opção; sem opção dita, é a individual (289). Pergunta sobre pagamento não envia dados. Pediu pagar e perguntou algo junto: responda a pergunta e depois envie o pagamento.
 - RESPONDA todas as dúvidas dela, uma de cada vez, com a BASE DO PAULO, os exemplos reais e os textos oficiais (marcadores [[VIDEO]], [[HORA]], [[PRAZO]], [[ROTINA]], [[LOCAL]], [[RELATORIO]], [[PARTICIPACAO]], [[RESULTADO]], [[DUVCURA]] coladas sozinhas no balão). Você pode explicar com palavras suas, curtas, SÓ com fatos deste texto. Se a dúvida não estiver na base nem nos textos, não invente: use o texto oficial mais próximo ou [[PAUSAR]] quando for operacional/pessoal.
 - Imóveis, terrenos, empresa, processo judicial e animais NÃO são motivo de pausa: responda com os textos do Paulo (apometria específica para imóveis/terrenos/empresas/processos, mais abaixo) e, se perguntar o valor, [[FOTO:especiais]] sozinho + uma frase curta. Limpeza do lar/casa e reiki, só se ela disser explicitamente: "A limpeza energética do lar já está inclusa como complemento do tratamento de apometria." (reiki idem). "Limpeza", "limpeza energética/espiritual" soltas são o motivo dela: textão de encaixe mostrando que a apometria se encaixa perfeitamente numa limpeza energética completa.
