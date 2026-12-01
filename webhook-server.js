@@ -1377,7 +1377,7 @@ function nomePerfilRigido(raw) {
   const tok = s.split(/\s+/)[0];
   return nomeRigido(tok) ? tok : '';
 }
-function natAbertura(nome) { return 'Olá, ' + saudacao() + (nome ? ', ' + nome : '') + '. Agradecemos o seu contato.'; }
+function natAbertura(nome) { return 'Olá, ' + saudacao() + (nome ? ', ' + nome : '') + '! Agradecemos o seu contato.'; }
 const NAT_LINKS = { individual: ['Sessão de Apometria', 'https://mpago.li/2LvFGYD'], emergencial: ['Sessão de Apometria Emergencial', 'https://mpago.li/2rMEjbs'], pacote: ['Pacote 4x sessões de Apometria', 'https://mpago.li/26zevnv'], familiar: ['Pacote familiar', 'https://mpago.li/1EZ8Rqy'], dois: ['Dois trabalhos da mesma família', 'https://mpago.li/1exmCjM'], empresa: ['Apometria para empresa', 'https://mpago.li/1tmmLwP'], imoveis: ['Apometria para imóveis', 'https://mpago.li/2auDbze'], animais: ['Apometria para animais', 'https://mpago.li/1wfQuFU'] };
 const NAT_POS_LINK = 'Assim que efetuar o pagamento me mande o comprovante para que eu possa dar baixa em minha contabilidade, realizar o envio do questionário inicial e demais instruções. Grato 🙏.';
 // Emojis: só os que o Paulo usa, e 🙏 apenas nas mensagens em que ele costuma usar
