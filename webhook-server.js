@@ -1792,6 +1792,7 @@ const NAT_RE = {
   hoje: /(\bhoje\b|amanha|urgente|urgencia|o quanto antes|mais rapido|antes do prazo|essa semana|esta semana|ainda hoje)/,
   prazo: /(prazo|agenda|agendar|quantos dias|quando (voces )?(comecam|iniciam)|demora|quanto tempo (leva|demora|fica))/
 };
+const NAT_QUEM = /(com quem (eu )?(estou|to|esto) falando|com quem falo|quem (e|eh|seria) (voce|vc|voces|ce)\b|quem (esta|ta) (falando|respondendo|me atendendo)|(voce|vc|ce|ai|isso) (e|eh|seria) (o )?paulo|(e|eh) (o )?paulo (que|quem|mesmo|ai|falando|respondendo)|(e|eh) o paulo\?|(estou|to|esto) falando com o paulo|(esse|este) (numero|whatsapp|contato) (e|eh) (do|o) paulo|paulo (esta|ta) (falando|respondendo|ai)\b)/; // quem está falando / é o Paulo?
 // Pedido EXPLÍCITO de pagamento (intenção clara). Pergunta sobre Pix/cartão/parcelamento NÃO conta.
 const NAT_DUVIDA = /(queria saber|gostaria de saber|quero saber|so (quero|queria) saber|duvida|nao entendi|qual (e )?(o |a )?(valor|preco|diferenca)|quanto (custa|fica|e|sai|seria|ficaria|cobra)|e o valor|o valor|os valores|o preco|valor d[oae]|diferenca|desconto|parcel|serve para|funciona para|e para (ele|ela))/;
 function natPedidoPag(raw, est, nat) {
@@ -2109,6 +2110,16 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     let motivoG = '';
     if (/\b(moro|moramos|resido|sou|estou|vivo|fico)\b[^.?!\n]{0,30}\b(rio preto|sjrp)\b/.test(x)) motivoG = 'pessoa disse que é de Rio Preto/São José do Rio Preto';
     else if (natMadrugada() && /(\brobo\b|\bbot\b|automatic|inteligencia artificial|chat ?gpt|maquina|gente de verdade|pessoa de verdade|e humano|atendente|falar com (o |a )?(paulo|alguem|pessoa)|me liga|ligar|ligacao|chamada|\baudio|quero falar|suspeit|desconfi|golpe|fake)/.test(x)) motivoG = 'madrugada: pessoa suspeitou ou pediu ligação, áudio ou falar com alguém';
+    else if (/(procon|processar (voces|a empresa|o paulo|o instituto)|vou (te )?processar|processo contra (voces|o instituto|o paulo)|denunci|polici|delegacia|reclame ?aqui|estelionat|golpistas?|reembolso|estorno|devolucao|devolv\w+ (o |meu )?(dinheiro|pagamento|valor)|dinheiro de volta|cancelar (o |a |meu |minha )?(pagamento|trabalho|sessao|pedido|atendimento|compra)|quero cancelar)/.test(x)) motivoG = 'URGENTE reclamação, ameaça, cancelamento ou reembolso: "' + String(text).replace(/[\[\]|]/g, ' ').replace(/\s+/g, ' ').slice(0, 90) + '"';
+    // quem está falando / é o Paulo?: resposta fixa (a equipe de atendimento do Paulo), sem pausar e sem negar nem dizer que é o próprio Paulo
+    else if (NAT_QUEM.test(x) && !NAT_RE.estranho.test(x)) {
+      const respQ = 'Aqui é a equipe de atendimento do Paulo. Estamos à disposição para lhe ajudar no que precisar.'; nat.cumpExp = true;
+      session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: respQ });
+      console.log('🙋 Quem está falando: respondeu equipe de atendimento do Paulo (' + from + ')');
+      await natEnviar(from, session, respQ, {});
+      await upsertConversation(from, session.clientName, session.stage);
+      return true;
+    }
     if (motivoG) {
       const nmG = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '';
       const respG = '[[PAUSAR: ' + motivoG + ']]'; nat.cumpExp = true;
@@ -2121,6 +2132,20 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     // Roteiro por código (antes da IA): estranhamento, fora do roteiro, médico, pagamento direto e textos oficiais por estágio
     // quem diz que já pagou/pede para conferir depois de receber o Pix/link: considerado PAGO, o fluxo final (mais abaixo) assume; o roteiro não interfere
     await natCtxAnalisa(text, session);
+    if (session.livre) { // no modo atendente o roteiro por código não roda; estas travas críticas continuam valendo (a IA sozinha não decide)
+      const xL = semAcento(String(text || '')).toLowerCase(); const cxL = (session._natCtx && session._natCtx.txt === text) ? session._natCtx.cat : null;
+      let motL = '';
+      if (cxL ? cxL === 'estranhamento' : NAT_RE.estranho.test(xL)) motL = 'URGENTE desconfiança/estranhamento';
+      else if ((cxL ? cxL === 'cura' : NAT_RE.medico.test(xL)) && !/(curios)/.test(xL) && /(parar|largar|abandonar|deixar|suspender|interromper|dispensar)[^.?!]{0,20}(remedio|medicac|medicament|tratamento|quimio|medico)|\bsubstitu\w*|(em vez|no lugar) d[eoa]s? (o |a )?(medico|remedio|tratamento)/.test(xL)) motL = 'URGENTE quer parar/substituir remédio, médico ou tratamento';
+      if (motL) {
+        const respL = '[[PAUSAR: ' + motL + ': "' + String(text).replace(/[\[\]|]/g, ' ').replace(/\s+/g, ' ').slice(0, 90) + '"]]';
+        session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: respL });
+        console.log('🛑 Livre: trava crítica em código [' + motL + '] (' + from + ')');
+        await natEnviar(from, session, respL, {});
+        await upsertConversation(from, session.clientName, session.stage);
+        return true;
+      }
+    }
     const rot = (session.livre || (natDisseQuePagou(text) && (nat.pix || nat.link || nat.banco || nat.boleto))) ? null : natRoteiro(text, session);
     if (rot) {
       session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: rot.r });
@@ -2287,17 +2312,17 @@ async function comandoNoite(phone, txt) {
 }
 // ─── MODO ATENDENTE (a IA conduz a conversa; o código só mantém as travas). Nasce DESLIGADO.
 // "#livre teste" liga só para o número que mandou (número de teste/admin); "#livre liga" liga para todos; "#livre desliga" desliga tudo; "#livre fim" desliga neste número; "#livre status".
-const livreNums = new Set(); let livreTodos = false;
+const livreNums = new Set(); let livreTodos = true; // decisão 01/12: atendente livre ligado para todos (desliga com #livre desliga)
 const natLivre = from => livreTodos || livreNums.has(String(from).replace(/\D/g, ''));
-const livreCarrega = async () => { try { livreTodos = (await cfgGet('modo_livre', '0')) === '1'; String(await cfgGet('livre_nums', '') || '').split(',').filter(Boolean).forEach(n => livreNums.add(n)); } catch (e) {} };
+const livreCarrega = async () => { try { livreTodos = (await cfgGet('modo_livre_v2', '1')) === '1'; String(await cfgGet('livre_nums', '') || '').split(',').filter(Boolean).forEach(n => livreNums.add(n)); } catch (e) {} };
 setTimeout(livreCarrega, 6000);
 async function comandoLivre(phone, txt) {
   const cmd = (txt.match(/#livre\s+(liga|desliga|teste|fim|status)/i) || [])[1].toLowerCase();
   const resp = m => manualALS.run({ manual: true }, () => sendMessage(phone, m));
   const k = String(phone).replace(/\D/g, '');
   const salva = () => cfgSet('livre_nums', [...livreNums].join(',')).catch(() => {});
-  if (cmd === 'liga') { livreTodos = true; await cfgSet('modo_livre', '1'); await resp('🤖 Modo ATENDENTE (IA conduz) LIGADO para todos os contatos novos.'); }
-  else if (cmd === 'desliga') { livreTodos = false; livreNums.clear(); await cfgSet('modo_livre', '0'); await salva(); await resp('🔒 Modo atendente DESLIGADO (volta ao fluxo anterior para todos).'); }
+  if (cmd === 'liga') { livreTodos = true; await cfgSet('modo_livre', '1'); await cfgSet('modo_livre_v2', '1'); await resp('🤖 Modo ATENDENTE (IA conduz) LIGADO para todos os contatos novos.'); }
+  else if (cmd === 'desliga') { livreTodos = false; livreNums.clear(); await cfgSet('modo_livre', '0'); await cfgSet('modo_livre_v2', '0'); await salva(); await resp('🔒 Modo atendente DESLIGADO (volta ao fluxo anterior para todos).'); }
   else if (cmd === 'teste') { livreNums.add(k); await salva(); await resp('🧪 Modo atendente ligado SÓ para este número. Mande #reset e depois a mensagem do site para testar. Para sair: #livre fim.'); }
   else if (cmd === 'fim') { livreNums.delete(k); await salva(); await resp('Modo atendente desligado para este número.'); }
   else { await resp('Modo atendente: ' + (livreTodos ? 'LIGADO para todos' : 'desligado para todos') + '. Neste número: ' + (natLivre(phone) ? 'sim' : 'não') + '.'); }
@@ -2824,6 +2849,7 @@ COMO CONDUZIR (nada de texto padrão longo, marcador [[ENCAIXE]], [[FOLDER]] ou 
 3) DÚVIDAS (para outra pessoa?, funciona à distância?, preciso estar presente?, é seguro?, serve para o meu caso?, quem faz?): RESPONDA a dúvida de forma simples e natural, com os fatos das ORIENTAÇÕES OFICIAIS e da BASE DO PAULO (ou com o marcador oficial quando existir: [[VIDEO]], [[LOCAL]], [[HORA]], [[ROTINA]], [[PRAZO]], [[RELATORIO]], [[PARTICIPACAO]], [[RESULTADO]], [[DUVCURA]], sozinho no balão), e DEPOIS, se ainda não ofereceu, pergunte se gostaria de receber o informativo. Dúvida simples NÃO dispara o informativo. Ele sai quando ela ACEITAR o oferecimento (sim, pode, quero, ok depois da sua pergunta), pedir valores/preço/quanto custa, pedir o informativo, ou perguntar algo que o informativo detalha (veja o item 0).
 4) Elogio ou identificação ("me identifiquei", "muito bom"): "Fico feliz que tenha se identificado com nosso trabalho [Nome]. Saiba que se escolher realizar a apometria conosco faremos o melhor por você." e siga no ponto em que estava.
 5) "OK" sozinho: se a sua última mensagem foi o oferecimento do informativo, é aceite: "Ok [Nome], vou lhe enviar o informativo. Segue abaixo 👇" ||| [[INFORMATIVO]]. Se o informativo já foi enviado, [[SEM_RESPOSTA]]. Nunca pergunte se ela já leu, já viu ou já pagou. O informativo é a ÚNICA forma de passar valores: nunca digite valores ou a tabela por conta própria, exceto os valores específicos (empresa, imóveis, animais, familiar) quando ela perguntar.
+6) QUEM ESTÁ FALANDO: se ela perguntar com quem está falando, quem é você ou se é o Paulo, responda apenas: "Aqui é a equipe de atendimento do Paulo." (não pause, não diga que é o próprio Paulo e não explique o que é um robô ou IA) e siga a conversa.
 
 `;
 const SOMBRA_ATENDENTE = `ATENDENTE (modo condução: este bloco vale mais que qualquer outra regra de fluxo, de pausa ou de "roteiro" deste texto)
