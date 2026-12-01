@@ -417,7 +417,7 @@ const ETAPA2 = [
   "✨ *Complemento do primeiro atendimento*\n• Limpeza energética do endereço do seu lar\n• Envio de Reiki à distância\nSem custo adicional.",
   "🤝 *Equipe à disposição*\nDepois do tratamento, a equipe fica disponível para acolhimento pessoal e para as dúvidas que surgirem, de forma gratuita."
 ];
-const PDF_MSG = "📎 *Orientações gerais*\nLogo abaixo segue um PDF com orientações, instruções importantes, dúvidas frequentes e o que pode ser solicitado no trabalho.";
+const PDF_MSG = "📎 *Como funciona o seu atendimento*\nLogo abaixo segue o PDF com todos os detalhes do trabalho, as etapas, os prazos e as dúvidas frequentes.";
 const AGENDA_INTRO = "Vou lhe enviar as opções de agendamento, segue abaixo.";
 const AUDIO_MSG = "Este canal de atendimento não consegue ouvir áudios. Se possível, escreva a sua mensagem por aqui.";
 const DESPEDIDA_MSG = "Ok, entendemos perfeitamente. Agradecemos o seu contato e ficamos à disposição sempre que precisar. 🙏";
@@ -893,9 +893,9 @@ function acharFoto(nome) {
 async function enviarPdf(from, session) {
   if (session.pdfEnviado) return false;
   session.pdfEnviado = true;
-  const pdfOk = fs.existsSync(path.join(MEDIA_DIR, 'Orientacoes-Apometria-Brasil.pdf'));
+  const pdfOk = fs.existsSync(path.join(MEDIA_DIR, 'Orientacoes-Apometria-Brasil_1.pdf'));
   await sleep(typingDelay(PDF_MSG)); await sendMessage(from, PDF_MSG);
-  if (pdfOk) await sendDocument(from, PUBLIC_BASE + '/media/Orientacoes-Apometria-Brasil.pdf', 'Orientacoes-Apometria-Brasil.pdf');
+  if (pdfOk) await sendDocument(from, PUBLIC_BASE + '/media/Orientacoes-Apometria-Brasil_1.pdf', 'Orientacoes-Apometria-Brasil.pdf');
   return true;
 }
 const RE_ESPECIAIS = /\b(empresa|empresas|empresarial|imovel|imoveis|terreno|terrenos|animal|animais|estimacao|cachorro|cachorra)\b/;
@@ -923,7 +923,7 @@ async function enviarFoto(to, nome) {
   // A foto das formas de pagamento/parcelamento sempre vai junto com a foto dos valores (uma vez por conversa)
   if (nome === 'valores') {
     const ssP = sessions.get(to);
-    if (ssP && !ssP.fotoPagEnviada) { ssP.fotoPagEnviada = true; await sleep(2500); await enviarFoto(to, 'pagamento'); }
+    if (ssP && !ssP.fotoPagEnviada) { ssP.fotoPagEnviada = true; /* a foto de valores nova já traz as formas de pagamento */ }
   }
 }
 
@@ -1560,7 +1560,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
     if (/\[\[FORMASPAG\]\]/.test(p) && (!nat.info || Date.now() - nat.info > 180000)) p = p.replace(/\[\[FORMASPAG\]\]/g, '[[INFORMATIVO]]'); // valores NUNCA saem sozinhos: sempre junto do texto de como funciona, com aviso e orientações
     if (/\[\[INFORMATIVO\]\]/.test(p)) {
       const resto = p.replace(/\[\[INFORMATIVO\]\]/g, '').trim(); if (resto) blocos.push({ t: resto });
-      if (!nat.info || Date.now() - nat.info > 180000) { nat.info = Date.now(); session.viuValores = true; if (!avisoIA && !(resto && NAT_AVISO_INFO.test(resto))) blocos.push({ t: NAT_AVISO_ENVIO }); blocos.push({ t: NAT_INFORMATIVO, colado: true }, { t: NAT_PAGAMENTO, colado: true }, ...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // texto, valores e PDF primeiro; UM áudio só (diferenciais) no fim; sem foto e sem áudio de valores
+      if (!nat.info || Date.now() - nat.info > 180000) { nat.info = Date.now(); session.viuValores = true; if (!avisoIA && !(resto && NAT_AVISO_INFO.test(resto))) blocos.push({ t: NAT_AVISO_ENVIO }); blocos.push(...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil_1.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), { img: acharFoto('valores') || 'valores_5.jpg', label: 'valores e formas de pagamento' }, ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // PDF (como funciona) e foto única de valores + pagamento no lugar dos textões; UM áudio só (diferenciais) no fim
     } else if (/\[\[DUVCURA\]\]/.test(p)) {
       // pergunta se tem solução/cura: explica com o texto oficial de saúde (sem prometer cura, sem avisos), depois retoma a pergunta do informativo
       const rxC = await natReexplica('cura', session, natEncaixeLongo('saúde física', ''));
@@ -1639,8 +1639,8 @@ async function natEnviarInner(to, session, bruto, opcoes) {
       if (b.img) { // imagem "Como funciona nosso trabalho"
         await natEspera2(session, natRand(3000, 7000));
         await sendImage(to, PUBLIC_BASE + '/media/' + b.img);
-        await saveMessage(to, 'out', '[imagem: como funciona nosso trabalho]');
-        nat.encaixe = Date.now(); nat.saidas = (nat.saidas || []).concat({ t: '[informativo como funciona]', ts: Date.now() }).slice(-12);
+        await saveMessage(to, 'out', '[imagem: ' + (b.label || 'como funciona nosso trabalho') + ']'); session.viuValores = true; crmSet(to, { viu_valores: true }).catch(() => {});
+        nat.encaixe = Date.now(); nat.saidas = (nat.saidas || []).concat({ t: '[foto: ' + (b.label || 'informativo') + ']', ts: Date.now() }).slice(-12);
         primeiro = false; continue;
       }
       if (b.audio) { // áudio gravado do Paulo (ogg/opus = aparece como mensagem de voz com as ondinhas)
