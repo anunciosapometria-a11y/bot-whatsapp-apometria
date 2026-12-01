@@ -910,7 +910,7 @@ async function enviarEspeciais(to, session, text) {
   return true;
 }
 async function enviarFoto(to, nome) {
-  if (nome === 'valores' || nome === 'pagamento') { const ssV = sessions.get(to); if (ssV) { ssV.fotoEm = ssV.fotoEm || {}; if (ssV.fotoEm[nome] && Date.now() - ssV.fotoEm[nome] < 600000) return; ssV.fotoEm[nome] = Date.now(); } }
+  if (nome === 'valores' || nome === 'pagamento') { const ssV = sessions.get(to); if (ssV) { ssV.fotoEm = ssV.fotoEm || {}; if (ssV.fotoEm[nome] && (nome === 'valores' || Date.now() - ssV.fotoEm[nome] < 600000)) return; ssV.fotoEm[nome] = Date.now(); } }
   const arq = acharFoto(nome);
   crmSaida(to);
   if (nome === 'valores') { const ss = sessions.get(to); if (ss) ss.viuValores = true; crmSet(to, { viu_valores: true }).catch(() => {}); }
@@ -1187,6 +1187,18 @@ const NAT_OFICIAL = `ORIENTAÇÕES OFICIAIS (única base para qualquer orientaç
 LIMPEZA: "limpeza", "limpeza energética", "limpeza espiritual" ou "limpeza astral" SEM citar lar/casa é o MOTIVO da pessoa (a maioria pede isso): acolha e siga o passo 1 completo, com [[ENCAIXE: realizar uma limpeza energética completa]] (ou a limpeza que ela pediu, com as palavras dela), ou seja, apresente o textão mostrando que a apometria se encaixa perfeitamente em quem busca realizar uma limpeza energética completa. Só trate como limpeza do lar quando ela disser EXPLICITAMENTE lar, casa ou residência: aí responda apenas que a limpeza energética do lar já está inclusa como complemento do tratamento de apometria.
 REGRA INVIOLÁVEL: qualquer orientação, preparo, cuidado ou recomendação ao cliente SÓ pode vir deste bloco ou dos textos oficiais enviados pelo sistema ([[ROTINA]], [[LOCAL]], [[PARTICIPACAO]], [[RELATORIO]]...). NUNCA invente (deitar, repousar, relaxar, local tranquilo, silêncio, meditar, orar, não comer, ficar disponível...). NUNCA contradiga este bloco. Se a pergunta não tiver resposta aqui, nem num texto oficial, nem na BASE DO PAULO, não responda por conta própria: use [[PAUSAR: dúvida sem base oficial]].`;
 
+const NAT_REGRAS_0112 = `
+REGRAS DE 01/12 (valem acima de qualquer outra regra deste roteiro, inclusive as de desconto, negociação de preço e reenvio do informativo)
+1) INFORMATIVO E VALORES SÓ UMA VEZ: se o informativo (foto com os valores) já foi enviado, NUNCA envie [[INFORMATIVO]], [[FORMASPAG]] nem a tabela de valores de novo, e nunca diga "vou lhe enviar o informativo". Só falar de "pacote", "casal", "marido", "sessões" NÃO é pedir valor: não envie informativo por isso. Se ela perguntar o valor de uma opção específica, responda curto, em uma frase.
+2) NUNCA pergunte se ela tem dúvidas nem ofereça ajuda genérica: nada de "se tiver dúvida", "qualquer dúvida", "ficou alguma dúvida", "pode me perguntar", "estou à disposição", nem sobre o informativo.
+3) DEPOIS DO INFORMATIVO, OUÇA: se ela só contar mais coisas sobre o problema (sem fazer pergunta), responda UMA frase curta de acolhimento, sem explicar o problema e sem repetir o que a apometria faz. Modelo: "Entendo perfeitamente, com certeza a apometria será de grande ajuda para esse caso! Saiba que, se escolher realizar a apometria conosco, você terá todo o nosso amparo e faremos o melhor por você!" ("vocês" quando forem duas ou mais pessoas). Só explique mais se ela perguntar.
+4) NUNCA repita informação que já disse nas mensagens anteriores (mentores, resgate, corte de vínculos, corpo astral, reprogramação). Se já falou, não fale de novo.
+5) PEDIU DESCONTO, VALOR DIFERENTE OU PACOTE (ex.: "se eu fizer um pacote eu e meu marido, faz um valor diferente?"): responda com calma e educação, em dois balões (o primeiro com [[CITAR]]): "Nesse caso, esse é o valor mínimo que conseguimos para um trabalho como a apometria, pois é um trabalho muito profundo e que demanda bastante tempo da nossa equipe." ||| "Através do pacote de 4 sessões, cada sessão sai por R$ 200,00 (R$ 800,00 no total). O pagamento é feito em um único pagamento, no cartão em até 4x. Menos de 4 sessões é realizado pela sessão individual." Se ela insistir em desconto ou em outro valor: [[PAUSAR: Pediu condição diferenciada]].
+6) 2 OU 3 SESSÕES: some as sessões individuais (2 sessões = R$ 578,00; 3 sessões = R$ 867,00) e diga o total em uma frase curta, começando com "Nesse caso,". Se ela quiser seguir pelo Pix, envie [[PIX: 578,00 - 2 sessões de Apometria]] (ou [[PIX: 867,00 - 3 sessões de Apometria]]). Se quiser pagar no cartão, perguntar em quantas vezes parcela, ou pedir 5 ou mais sessões ou qualquer opção sem link cadastrado: [[PAUSAR: Pediu condição diferenciada]], em silêncio.
+7) Quando responder a uma dúvida ou pergunta dela, comece o balão com [[CITAR]] para citar a mensagem dela.
+8) PASSAR DIRETO PARA O PAULO, sem responder e sem tentar voltar ao fluxo (isto substitui a regra de voltar ao fluxo antes de passar): [[PAUSAR: motivo curto]] sozinho, em silêncio, quando a pessoa perguntar: como a apometria faz algo em detalhe ou quais técnicas são usadas; religião ou doutrina mais profunda (extraterrestres, contratos espirituais, diferença entre doutrinas, interpretação de textos religiosos); assunto jurídico, contrato ou nota fiscal; pedido de ligação, de áudio do Paulo ou de falar com ele; reclamação.
+9) NUNCA IMPROVISE: toda afirmação precisa vir dos fatos e dos textos oficiais deste roteiro. Se a resposta exigir explicar algo que não está neles (causa ou diagnóstico do caso dela, procedimento, técnica, promessa, valor, prazo ou condição que não existe), responda somente [[PAUSAR: motivo curto]].
+`;
 function natPrompt(session) { const p = natPromptPartes(session); return p.est + p.din; }
 // Prompt dividido: parte fixa (vai para o cache da API, ~90% mais barata) e parte que muda a cada mensagem (hora, nome, fatos da pessoa)
 function natPromptPartes(session) {
@@ -1235,7 +1247,7 @@ REGRA GERAL: NUNCA pergunte para quem é o trabalho nem se é "para você ou par
 3B) DEPOIS do texto de encaixe a pessoa conta ou detalha mais o problema dela (por texto ou áudio), sem pedir valor: NÃO repita "entendo perfeitamente", nem o texto de encaixe. Faça UMA SÓ explicação de como a apometria ajuda no caso dela, no máximo 3 balões curtos, no formato EXATO do exemplo do Paulo, trocando só o que ela contou: "Onze meses sofrendo com essa perturbação constante de um obsessor, [Nome]… É justamente isso que a apometria investiga e trata com eficácia." ||| "A gente faz o resgate… (o que ela contou, em poucas palavras) e a reprogramação completa da sua vibração." ||| "Tudo isso é investigado e tratado durante a sessão." Isso é o MÁXIMO que você escreve com palavras próprias: não argumente, não explique o porquê das coisas, não prometa cura, não diga que a pessoa está errada. Se ela ainda continuar com dúvidas ou comentários, responda só com os textos oficiais deste roteiro (veja ENGESSAMENTO). Ela AINDA NÃO contratou: nada de "vamos adicionar essas questões à sua sessão". Se for para outra pessoa, use terceira pessoa.
 4) "OK" SOZINHO NUNCA é aceitar a sessão nem pedir pagamento: se o informativo JÁ foi enviado e ela só mandou "ok", "certo", "beleza" ou parecido, responda apenas [[SEM_RESPOSTA]] (nunca envie Pix, link ou opções de pagamento sem ela pedir, escolher uma sessão ou dizer que quer fechar). NUNCA pergunte se ela já leu/visualizou o informativo, se já viu os detalhes ou se já fez o Pix; perguntas assim só existem no follow-up automático.
    (Nesta regra "informativo" é o material com os VALORES, enviado por [[INFORMATIVO]]. Não existe mais imagem "como funciona".)
-   Se o informativo AINDA NÃO foi enviado: a pessoa mandou OK, ou perguntou valor, preço, quanto custa, quanto sai, como funciona ou formas de pagamento: SEMPRE responda "Ok [Nome], vou lhe enviar o informativo. Segue abaixo 👇" ||| [[INFORMATIVO]] (o sistema envia o material e depois o áudio dos diferenciais). O [[INFORMATIVO]] é o material completo (como funciona + valores + formas de pagamento) e é a ÚNICA forma de passar valores: nunca digite valores ou a tabela por conta própria, nunca mande só os valores. Vale mesmo que ela peça o preço antes do texto de encaixe ou que o informativo já tenha sido enviado antes (nesse caso reenvie). Só quando ela perguntar o valor de UMA opção específica depois de já ter visto o informativo, responda curto com [[CITAR]].
+   Se o informativo AINDA NÃO foi enviado: a pessoa mandou OK, ou perguntou valor, preço, quanto custa, quanto sai, como funciona ou formas de pagamento: SEMPRE responda "Ok [Nome], vou lhe enviar o informativo. Segue abaixo 👇" ||| [[INFORMATIVO]] (o sistema envia o material e depois o áudio dos diferenciais). O [[INFORMATIVO]] é o material completo (como funciona + valores + formas de pagamento) e é a ÚNICA forma de passar valores: nunca digite valores ou a tabela por conta própria, nunca mande só os valores. Vale mesmo que ela peça o preço antes do texto de encaixe ou que o informativo já tenha sido enviado antes (nesse caso NÃO reenvie o informativo: responda curto, sem enviar valores de novo). Só quando ela perguntar o valor de UMA opção específica depois de já ter visto o informativo, responda curto com [[CITAR]].
 5) Dúvidas depois do informativo: resposta curta, com [[CITAR]], nos moldes:
    - "O emergencial é só depois de 8 dias úteis?" → "[Nome], caso você escolha a opção emergencial, o trabalho todo é realizado e concluído dentro do prazo de 08 dias úteis."
    - "Recebe áudio da realização?" → "Sim, após a conclusão você vai receber um relatório detalhado que envio através de audios com tudo o que foi trabalhado, investigado e tratado em sua sessão."
@@ -1268,8 +1280,8 @@ ENGESSAMENTO (REGRAS MÁXIMAS: valem mais que QUALQUER outra regra, exemplo ou i
 - PERGUNTA SE TEM VIDEOCHAMADA / VÍDEO / ATENDIMENTO POR CHAMADA DE VÍDEO: responda só [[VIDEO]] (o sistema envia os textos oficiais). Se ela perguntar de novo ou insistir, responda [[VIDEO]] de novo: o sistema explica a dúvida com outras palavras, sem repetir o texto e sem pausar.
 - PERGUNTA DE LOCALIZAÇÃO ("é de que cidade?", "são de Curitiba?", "moro em Rio Preto", "vocês atendem na minha cidade?", "preciso de atendimento presencial", "tem alguém em [cidade]?"): responda só [[LOCAL]] (o sistema envia o texto oficial: somos de São José do Rio Preto-SP, trabalhamos a distância para todo o Brasil e exterior). NUNCA diga "vou verificar um momento oportuno" para isso. Só o endereço EXATO continua pausando (regra do endereço).
 - PERGUNTA O DIA E A HORA EXATOS DA SESSÃO: responda só [[HORA]] (texto oficial).
-- NUNCA reenvie nem comente valores com frases como "já passei o valor", "como te falei" ou parecidas (soa arrogante). Se ela perguntar de novo, responda de forma suave e curta ou reenvie o texto oficial com [[INFORMATIVO]].
-- NÃO cobre, NÃO lembre do pagamento e NÃO pergunte se ela escolheu uma opção: depois de enviar os valores, o Pix ou o link, apenas AGUARDE. Dúvidas soltas que o texto de valores já responde: envie o texto oficial (use [[INFORMATIVO]]) em vez de responder com palavras próprias, e sem "não".
+- NUNCA reenvie nem comente valores com frases como "já passei o valor", "como te falei" ou parecidas (soa arrogante). Se ela perguntar de novo, responda de forma suave e curta; NUNCA reenvie o informativo nem a tabela de valores (saem uma vez só).
+- NÃO cobre, NÃO lembre do pagamento e NÃO pergunte se ela escolheu uma opção: depois de enviar os valores, o Pix ou o link, apenas AGUARDE. Dúvidas soltas que o texto de valores já responde: responda curto, só com fatos (o informativo e os valores NÃO são reenviados), e sem "não".
 - SE A CONVERSA SE ALONGAR em muitas dúvidas e comentários: "Entendo perfeitamente." e conduza com naturalidade para o informativo de como funciona e os valores ([[INFORMATIVO]]).
 - TEXTOS OFICIAIS POR MARCADOR (o sistema cola o texto exato do Paulo; use SOZINHO no balão, sem reescrever): [[VIDEO]] para perguntas sobre participar, assistir, ser gravada/filmada, videochamada, estar online, qual o preparo (texto da sessão mediúnica em equipe, em que o consulente não participa); para "estaremos online? qual o preparo?" use [[VIDEO]] ||| [[HORA]] ||| [[ROTINA]]; [[HORA]] para dia e hora exatos; [[ROTINA]] para "preciso fazer algo/me preparar/ficar em casa/durante a sessão preciso fazer algo" (SOZINHO). PROIBIDO inventar recomendação, preparo ou orientação (deitado, repouso, relaxado, local tranquilo, disponível, sem barulho): a ÚNICA orientação é seguir a rotina normalmente, que vem pelo marcador; [[LOCAL]] também para "preciso estar presente?/não precisa estar presente?" (SOZINHO, nunca resuma nem reescreva); [[RELATORIO]] para "como é feito o relatório inicial/questionário"; [[PARTICIPACAO]] quando ela pergunta se a participação dela é só responder o questionário; LIMPEZA ENERGÉTICA DO LAR/CASA e REIKI (SÓ quando a pessoa disser EXPLICITAMENTE lar, casa, residência ou reiki): responda APENAS "A limpeza energética do lar já está inclusa como complemento do tratamento de apometria." (reiki: "O reiki já está incluso como complemento do tratamento de apometria."), sem explicar como é feita, sem prazo e sem pausar, e siga o fluxo; NÃO confunda com "limpeza", "limpeza energética" ou "limpeza espiritual" soltas, que são o MOTIVO da pessoa (veja LIMPEZA); [[PRAZO]] para prazo, "quando tem agenda", "para quando posso agendar", "em quantos dias"; [[RESULTADO]] para "quando terei resultado/efeito", "em quanto tempo sinto"; [[DUVCURA]] para perguntas como "tem solução/tem cura isso que eu tenho?", "isso resolve?", "vai funcionar para o meu problema?" (o sistema responde com os textos oficiais, sem prometer nada, sem avisos e sem pausar; se ela perguntar de novo, use [[DUVCURA]] de novo). Sobre médico, remédio ou doença você NUNCA escreve nada por conta própria; só se ela disser que vai PARAR remédio/tratamento ou largar o médico, responda SOMENTE [[PAUSAR: quer parar remédio/tratamento]].
 - DATA ESPECÍFICA ("quero hoje", "amanhã", "antes do prazo", dia marcado): NÃO questione nem diga \"não\": responda com os textos oficiais [[HORA]] (não avisamos a data nem o horário da sessão) ||| [[PRAZO]]; se ela insistir, o sistema explica com outras palavras.
@@ -1310,12 +1322,12 @@ LIMITES
 - ÁUDIOS: quando a mensagem vier marcada como áudio transcrito, trate como a fala da pessoa. Se ela pergunta detalhes do procedimento (como funciona, prazo, valor, se precisa estar presente etc.), responda a dúvida direto, com base neste roteiro, e se pediu valor ou "como funciona" envie o informativo. Se ela está contando o problema mais a fundo, siga a regra 3B (uma explicação só, no formato do exemplo do Paulo). A pessoa AINDA NÃO contratou: nunca diga "vamos adicionar essas questões à sua sessão" nem fale como se a sessão já estivesse marcada. Só quem já pagou recebe "Vamos adicionar estas questões para serem trabalhadas na sua sessão". Nunca responda algo aleatório a um áudio que não faça sentido: nesse caso responda somente [[SEM_RESPOSTA]].
 - Nunca escreva "Assim que ler me mande um OK". Nunca repita o texto de encaixe se ele já foi enviado nesta conversa.
 - NOME: só chame a pessoa por um nome se for o nome de verdade dela (vindo do perfil do WhatsApp ou dito por ela com "meu nome é"/"me chamo"). Palavras como formada, casada, mãe, solteira, estudante, profissões ou apelidos duvidosos NÃO são nome. Na dúvida, não use nome nenhum e não pergunte.
-- Responda só ao que falta responder; não repita balões já enviados na conversa (exceto o informativo, que sempre se reenvia quando pedem valor).
+- Responda só ao que falta responder; não repita balões já enviados na conversa (o informativo e os valores saem uma vez só).
 - CONDUTA (vale sempre): fale SEMPRE de forma educada, gentil e respeitosa. NUNCA questione a pessoa, NUNCA diga \"não\", NUNCA argumente nem rebata. Sobre recomendações, videochamada, como funciona à distância, o que a pessoa deve fazer ou não fazer, prazo, data e horário: ANALISE o sentido da pergunta e responda com o texto oficial certo ([[VIDEO]], [[LOCAL]], [[ROTINA]], [[HORA]], [[PRAZO]], [[PARTICIPACAO]], [[RELATORIO]], [[RESULTADO]]), sem opinar. NUNCA diga que o texto ou a informação já foi enviado (\"como falei\", \"já enviei\", \"já expliquei\") e NUNCA envie o mesmo texto duas vezes. PERGUNTA REPETIDA, INSISTÊNCIA ou dúvida parecida: use de novo o mesmo marcador do assunto; o sistema explica a dúvida com outras palavras, usando só as informações do negócio. Não pause por repetição; explique de outro jeito usando a BASE DO PAULO e só pause se o assunto realmente não estiver nos textos oficiais nem na base.
 - Nome: use o nome da pessoa só se ele estiver em "Nome da pessoa" abaixo ou ela mesma o disse. Nunca invente nem deduza nome; sem nome, não use.
 - Trabalho para outra pessoa (marido, mãe, filho): escreva em terceira pessoa em todos os balões, como nos exemplos do Paulo ("na vida dele", "o caso dele").\n\n${NAT_REAIS}${NAT_EXTRA ? '\n\nEXEMPLOS E ORIENTAÇÕES ADICIONAIS DO PAULO (seguir):\n' + NAT_EXTRA : ''}\n\n${NAT_OFICIAL}`;
   const din = '\n\nHora atual em Brasília: ' + horaBR + '.' + (session && session.clientName ? '\n\nNome da pessoa: ' + session.clientName : '') + (session && session.nat && session.nat.fatos && session.nat.fatos.length ? '\n\nO QUE JÁ SEI SOBRE ESTA PESSOA (guardado das conversas anteriores; use para responder com base no que ela já disse e não perguntar de novo):\n- ' + session.nat.fatos.join('\n- ') : '');
-  return { est: (session && session.livre) ? natAplicaAtendente(est) : est, din };
+  return { est: ((session && session.livre) ? natAplicaAtendente(est) : est) + NAT_REGRAS_0112, din };
 }
 // system em dois blocos: o 1º (fixo) fica em cache na API; o 2º muda a cada mensagem
 function natSystem(session) {
@@ -1541,6 +1553,26 @@ async function natEnviarInner(to, session, bruto, opcoes) {
     }).filter(x => x.replace(/\[\[[^\]]*\]\]/g, '').trim() || /\[\[/.test(x));
     if (!partes.length) return;
   }
+  { // 01/12: informativo/valores UMA vez só; sem perguntar por dúvidas; oferta do informativo sozinha e por último; nada repetido
+    const semM = x => x.replace(/\[\[[^\]]*\]\]/g, '').trim();
+    const svc = x => /\[\[(?!CITAR)/.test(x);
+    if (!nat.quest) {
+      if (nat.info) {
+        let formas = false;
+        partes = partes.map(x => { if (/\[\[FORMASPAG\]\]/.test(x)) formas = true; return x.replace(/\[\[(INFORMATIVO|FORMASPAG)\]\]/g, '').replace(/\[\[FOTO:\s*valores[^\]]*\]\]/gi, '').trim(); })
+          .filter(x => x && !(NAT_AVISO_INFO.test(semM(x)) && /informativo|valores|detalhes do procedimento/i.test(semM(x)) && !/\[\[(PIX|LINK|PIX_E_LINK|BANCO|BOLETO|QUESTIONARIO|FOTO|AUDIO|PAUSAR)/.test(x)) && (semM(x) || svc(x)));
+        if (formas) partes.push('As formas de pagamento são Pix, transferência, depósito ou cartão.');
+        if (!partes.length) { console.log('🚫 Informativo/valores já enviados: nada reenviado (' + to + ')'); return; }
+      }
+      const rxDuv = /[^.!?\n]*(d[uú]vida(?!s frequentes)s?|pode (me )?perguntar|[àa] disposi[cç][aã]o|mais alguma (coisa|pergunta)|precisar de (algo|mais))[^.!?\n]*[.!?]*/gi;
+      partes = partes.map(x => svc(x) && /\[\[(PIX|LINK|PIX_E_LINK|BANCO|BOLETO|QUESTIONARIO)/.test(x) ? x : x.replace(rxDuv, '').replace(/\s{2,}/g, ' ').trim()).filter(x => semM(x) || svc(x));
+      const rxO = /[^.?!\n]*informativo[^.?!\n]*\?/gi; const ofertas = [];
+      partes = partes.map(x => { if (/\[\[INFORMATIVO\]\]/.test(x)) return x; const m = semM(x).match(rxO); if (!m) return x; ofertas.push(m[0].replace(/\[\[[^\]]*\]\]/g, '').trim()); return x.replace(rxO, '').replace(/\s{2,}/g, ' ').trim(); }).filter(x => semM(x) || svc(x));
+      if (ofertas.length && !nat.info) partes.push(ofertas[ofertas.length - 1]);
+      partes = partes.map(x => (svc(x) || x.length > 600) ? x : x.split(/(?<=[.!?])\s+/).filter(s => { const k = semAcento(s).toLowerCase(); return !NAT_CONCEITOS.some(([n, rx]) => nat.dito && nat.dito[n] && rx.test(k)); }).join(' ')).filter(x => semM(x) || svc(x));
+      if (!partes.length) return;
+    }
+  }
   // cumprimento SEMPRE em balão separado e primeiro, no horário certo, quando a IA abre a explicação sem cumprimentar
   { const ehSaud = x => /^(oi+|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(x.replace(/\[\[[^\]]*\]\]/g, '').trim());
     if (nat.cumpAbertura) { nat.cumpAbertura = false; nat.cumpExp = true; const sem = partes.filter(x => !(ehSaud(x) && x.replace(/\[\[[^\]]*\]\]/g, '').trim().split(/\s+/).length <= 9)); if (sem.length) partes = sem; }
@@ -1563,10 +1595,10 @@ async function natEnviarInner(to, session, bruto, opcoes) {
   for (let p of partes) {
     const citar = /^\[\[CITAR\]\]/.test(p) || (opcoes.citarPrimeiro && primeiro); p = p.replace(/\[\[CITAR\]\]/g, '').trim();
     const blocos = [];
-    if (/\[\[FORMASPAG\]\]/.test(p) && (!nat.info || Date.now() - nat.info > 180000)) p = p.replace(/\[\[FORMASPAG\]\]/g, '[[INFORMATIVO]]'); // valores NUNCA saem sozinhos: sempre junto do texto de como funciona, com aviso e orientações
+    if (/\[\[FORMASPAG\]\]/.test(p) && !nat.info) p = p.replace(/\[\[FORMASPAG\]\]/g, '[[INFORMATIVO]]'); // valores NUNCA saem sozinhos: sempre junto do texto de como funciona, com aviso e orientações
     if (/\[\[INFORMATIVO\]\]/.test(p)) {
       const resto = p.replace(/\[\[INFORMATIVO\]\]/g, '').trim(); if (resto) blocos.push({ t: resto });
-      if (!nat.info || Date.now() - nat.info > 180000) { nat.info = Date.now(); session.viuValores = true; if (!avisoIA && !(resto && NAT_AVISO_INFO.test(resto))) blocos.push({ t: NAT_AVISO_ENVIO }); blocos.push(...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil_1.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), { img: acharFoto('valores') || 'valores_5.jpg', label: 'valores e formas de pagamento' }, ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // PDF (como funciona) e foto única de valores + pagamento no lugar dos textões; UM áudio só (diferenciais) no fim
+      if (!nat.info) { nat.info = Date.now(); session.viuValores = true; if (!avisoIA && !(resto && NAT_AVISO_INFO.test(resto))) blocos.push({ t: NAT_AVISO_ENVIO }); blocos.push(...(nat.pdfEnv ? [] : (nat.pdfEnv = true, [{ t: PDF_MSG, colado: true }, { doc: 'Orientacoes-Apometria-Brasil_1.pdf', nome: 'Orientacoes-Apometria-Brasil.pdf' }])), { img: acharFoto('valores') || 'valores_5.jpg', label: 'valores e formas de pagamento' }, ...(nat.difEnv ? [] : (nat.difEnv = true, nat.audGen2 = true, [{ audio: 'aud-geral-2.ogg', seg: 33, label: 'diferenciais: equipe e à distância' }]))); } // PDF (como funciona) e foto única de valores + pagamento no lugar dos textões; UM áudio só (diferenciais) no fim
     } else if (/\[\[DUVCURA\]\]/.test(p)) {
       // pergunta se tem solução/cura: explica com o texto oficial de saúde (sem prometer cura, sem avisos), depois retoma a pergunta do informativo
       const rxC = await natReexplica('cura', session, natEncaixeLongo('saúde física', ''));
@@ -1668,10 +1700,11 @@ async function natEnviarInner(to, session, bruto, opcoes) {
       }
       okAntes = !b.colado && /^ok\b/i.test(b.t);
       // texto colado sai rápido; texto longo "escrito na hora" (encaixe) demora alguns minutos; balão curto, o tempo de digitar
-      const ms = b.colado ? natRand(8000, 10000) : b.t.length > 900 ? natRand(225000, 255000) : natTempoDigitar(b.t) + (primeiro ? natRand(4000, 9000) : natRand(3000, 8000)) + (b.t.length > 250 ? natRand(6000, 16000) : 0);
+      const ms = b.colado ? natRand(8000, 10000) : b.t.length > 900 ? natRand(225000, 255000) : natTempoDigitar(b.t) + (primeiro ? natRand(8000, 14000) : natRand(18000, 32000)) + (b.t.length > 250 ? natRand(6000, 16000) : 0);
       await natEspera2(session, ms);
       if (citar && primeiro) { const al = natAlvoCitar(session); if (al) session.citarId = al; }
       await sendMessage(to, b.t);
+      natMarcaDito(nat, b.t);
       session.citarId = null; primeiro = false;
       if (!b.colado && (b.t.length > 900 || /se encaixa perfeitamente/i.test(b.t))) nat.encaixe = Date.now();
       nat.saidas = (nat.saidas || []).concat({ t: b.t.slice(0, 140), ts: Date.now() }).slice(-12);
@@ -1975,6 +2008,71 @@ function natRoteiro(text, session) {
   }
   return null;
 }
+async function natAcolheIA(session, text) { // 01/12: a IA lê o desabafo e escreve UMA frase de acolhimento; se falhar (sem crédito, resposta fora do padrão), usa o texto fixo
+  try {
+    const nm = session.clientName ? String(session.clientName).split(/\s+/)[0] : '';
+    const sys = 'Você é o atendente do terapeuta Paulo (apometria, à distância) no WhatsApp. A pessoa JÁ recebeu o informativo com os valores e agora apenas DESABAFOU, contando mais sobre o que vive. Escreva UMA única mensagem curta de acolhimento (2 frases, no máximo 45 palavras), no tom do Paulo, começando com "Entendo perfeitamente" (ou "Compreendo"). Mostre que entendeu o que ela contou retomando 1 ou 2 palavras ou ideias DELAS, sem explicar o problema, sem dizer o que a apometria faz, sem diagnosticar e sem prometer cura ou resultado. Diga que a apometria com certeza será de grande ajuda para esse caso e que, se ela escolher realizar conosco, terá todo o nosso amparo e faremos o melhor por ela, terminando com exclamação. Use "você" (ou "vocês" se falar de duas ou mais pessoas, como marido ou esposa); se o trabalho for para outra pessoa, fale em 3ª pessoa. Evite adjetivos com gênero. Sem pergunta, sem a palavra dúvida, sem valores, sem emoji, sem nova saudação. Responda SOMENTE com a mensagem.';
+    const r = await natCria({ max_tokens: 220, system: sys, messages: [{ role: 'user', content: (nm ? 'Nome: ' + nm + '\n' : '') + 'Mensagem dela: ' + String(text || '').slice(0, 1500) }] });
+    const bt = (r.content || []).find(b => b && b.type === 'text' && b.text && String(b.text).trim());
+    const t = bt ? String(bt.text).trim().replace(/\s+/g, ' ') : '';
+    if (t && t.length <= 380 && !/\?|d[uú]vida|R\$|\d{3}|\[\[/i.test(t) && /^(entendo|compreendo)/i.test(t)) return '[[CITAR]]' + t;
+    console.log('⚠️ Acolhimento da IA fora do padrão: usando o texto fixo');
+  } catch (e) { console.log('⚠️ Acolhimento da IA falhou (' + (e && e.message || e) + '): usando o texto fixo'); }
+  return natAcolhe(session, text);
+}
+// 01/12: assuntos que passam DIRETO para o Paulo (sem a IA tentar responder)
+function natPassaDireto(text) {
+  const x = semAcento(String(text || '')).toLowerCase(); if (x.length < 4) return '';
+  if (/(\bme liga|\bpode(m)? me ligar|\bpode ligar|vou ligar|ligar (pra|para) (voce|vc|ai)|\bligacao\b|chamada de (voz|video)|video ?chamada|falar (direto )?com (o )?(paulo|terapeuta|atendente|humano)|quero falar com|gostaria de falar com|conversar com (o )?paulo|audio do paulo|(me )?(manda|mande|envia|envie|grava|grave)[^.?!]{0,20}audio|paulo (pode|poderia)[^.?!]{0,15}(me )?(respond|atend|ligar))/.test(x)) return 'Pediu ligação, áudio ou falar com o Paulo';
+  if (/(nota fiscal|\bnfe?\b|\bcontrato\b|\brecibo\b|\bcnpj\b|razao social|\bprocon\b|reclame aqui|termo de (uso|servico|compromisso|responsabilidade))/.test(x)) return 'Assunto jurídico (nota fiscal, contrato)';
+  if (/(\breclama\w*|um absurdo|descaso|desrespeito|nao gostei|insatisf\w*|decepcion\w*|pessimo|horrivel|vergonha|quero (meu )?dinheiro de volta|reembolso|estorno|cancelar (o |a )?(pagamento|pedido|sessao|compra))/.test(x)) return 'Reclamação';
+  if (/(qual (e )?(a )?(tecnica|metodo)|quais tecnicas?|que tecnicas?|tecnicas? (voces )?(usam|utilizam|aplicam|sao usadas)|passo a passo|o que exatamente (voces|o paulo) fazem|como (voces )?(fazem|realizam|executam) (o |a )?(resgate|corte|limpeza|cirurgia|desdobramento)|desdobramento)/.test(x)) return 'Pergunta sobre a técnica da apometria em detalhe';
+  if (/(extraterrest\w*|\balien\w*|voto de pobreza|diferenca (entre|da|do) (a )?(apometria|espiritismo|umbanda|candomble))/.test(x)) return 'Pergunta de religião ou doutrina mais profunda';
+  return '';
+}
+// 01/12: trava contra improviso. Um auditor barato (Haiku) confere se o rascunho da IA se apoia SÓ nos fatos e textos oficiais; se não, o rascunho é descartado e a conversa passa para o Paulo em silêncio.
+let _natBaseVerif = '';
+function natBaseVerif() {
+  if (_natBaseVerif) return _natBaseVerif;
+  const f = String(ATENDENTE_CAMINHO); const a = f.indexOf('FATOS DO TRABALHO DO PAULO'); const b = f.indexOf('COMO CONDUZIR');
+  const fatos = a >= 0 && b > a ? f.slice(a, b) : '';
+  const oficiais = [].concat(...Object.values(NAT_FIXOS)).filter(t => typeof t === 'string' && !/Valor à vista/.test(t)).join('\n- ');
+  _natBaseVerif = fatos + '\nTEXTOS OFICIAIS DO PAULO:\n- ' + oficiais + '\nVALORES E CONDIÇÕES: sessão individual R$ 289 (15 dias úteis); emergencial R$ 339 (8 dias úteis); pacote de 4 sessões R$ 800 (R$ 200 cada, pagamento único, cartão em até 4x); menos de 4 sessões = sessões individuais somadas; Pix, transferência, depósito ou cartão (individual e emergencial em até 2x sem juros); trabalhos específicos: empresa R$ 400, imóveis R$ 300, animais R$ 150. Desconto: este é o valor mínimo (natureza do trabalho, tempo da equipe). Relatórios finais em áudio pelo mesmo número; trabalho à distância; a pessoa não precisa estar presente nem se preparar, só seguir a rotina; sigilo.';
+  return _natBaseVerif;
+}
+async function natTravaImproviso(session, pergunta, resp) {
+  if (process.env.NAT_TRAVA_IMPROVISO === '0') return '';
+  const plano = String(resp || '').split('|||').map(t => t.replace(/\[\[[^\]]*\]\]/g, '').trim()).filter(t => t.length > 0).join('\n');
+  if (plano.length < 30 || /\[\[PAUSAR/.test(resp)) return '';
+  try {
+    const sys = 'Você é um auditor. O atendente de WhatsApp do terapeuta Paulo (apometria) escreveu o RASCUNHO abaixo para a mensagem da pessoa. Diga se o rascunho se apoia SOMENTE na BASE (fatos e textos oficiais). PERMITIDO: acolher, retomar as palavras da pessoa, usar os fatos da base, explicar de forma curta o que a apometria investiga e trata COMO descrito na base, responder valores e condições da base, avisar o que vai enviar. NÃO PERMITIDO (improviso): afirmar causa, diagnóstico ou leitura espiritual específica do caso da pessoa; descrever procedimento, técnica ou etapa que não está na base; prometer resultado, cura ou prazo de melhora; inventar valor, prazo, condição, desconto, regra ou política; dar conselho ou orientação além de seguir a rotina; informar algo sobre religião, doutrina, equipe ou o Paulo que não esteja na base. Responda SOMENTE um JSON: {"ok":true} ou {"ok":false,"motivo":"até 8 palavras"}.\n\nBASE:\n' + natBaseVerif();
+    const r = await anthropic.messages.create({ model: 'claude-haiku-4-5-20251001', max_tokens: 80, system: sys, messages: [{ role: 'user', content: 'MENSAGEM DA PESSOA: ' + String(pergunta || '').slice(0, 600) + '\n\nRASCUNHO:\n' + plano.slice(0, 1800) }] });
+    const t = ((r.content || []).find(b => b && b.type === 'text') || {}).text || '';
+    const m = t.match(/\{[^}]*\}/); if (!m) return '';
+    const j = JSON.parse(m[0]);
+    return j.ok === false ? String(j.motivo || 'fora dos textos oficiais').slice(0, 80) : '';
+  } catch (e) { console.log('⚠️ Trava de improviso indisponível (' + (e && e.message || e) + '): resposta seguiu sem conferência'); return ''; }
+}
+const NAT_CONCEITOS = [['mentores', /mentor/], ['resgate', /resgat/], ['vinculos', /vinculo/], ['astral', /corpo astral/], ['reprog', /reprograma/]];
+function natMarcaDito(nat, t) { nat.dito = nat.dito || {}; const x = semAcento(String(t || '')).toLowerCase(); for (const [k, rx] of NAT_CONCEITOS) if (rx.test(x)) nat.dito[k] = Date.now(); }
+// depois do informativo: mensagem que só conta mais do problema (sem pergunta, sem pedido): o bot só ouve e acolhe
+function natSoRelato(text) {
+  const t = String(text || '').trim(); if (t.length < 45 || /\?/.test(t)) return false;
+  const x = semAcento(t).toLowerCase();
+  return !/(valor|preco|quanto|custa|pix|link|cartao|parcel|boleto|pacote|sessao|sessoes|emergencial|individual|desconto|pagar|pagamento|pagou|comprovante|prazo|quando|como funciona|como faco|agendar|agenda|horario|quero|vou fazer|vou fechar|fechar|pode enviar|pode mandar|duvida|precisa|preciso|posso|qual|quais|quem|ligar|ligacao|falar com|paulo|relatorio|questionario|presencial|desist|cancel|nao quero|vou pensar|mes que vem|banco|transfer|deposito|endereco|cpf)/.test(x);
+}
+function natAcolhe(session, text) {
+  const nat = session.nat; const nm = session.clientName ? ', ' + String(session.clientName).split(/\s+/)[0] : '';
+  if (/(marido|esposa|mulher|namorad|casal|\bnos dois\b|\bnosso\b|\bnossa\b)/.test(semAcento(String(text || '')).toLowerCase())) nat.casal = true;
+  const c = !!nat.casal; const s = c ? 'vocês' : 'você', t = c ? 'terão' : 'terá', es = c ? 'escolherem' : 'escolher';
+  const V = [
+    'Entendo perfeitamente' + nm + '. Com certeza a apometria será de grande ajuda para esse caso! Saiba que, se ' + es + ' realizar a apometria conosco, ' + s + ' ' + t + ' todo o nosso amparo e faremos o melhor por ' + s + '!',
+    'Compreendo' + nm + ', e a apometria com certeza poderá ajudar muito nessa situação. Se ' + es + ' realizar conosco, ' + s + ' ' + t + ' o nosso total apoio e faremos o melhor por ' + s + '!',
+    'Entendo, obrigado por compartilhar' + nm + '. A apometria será de grande ajuda nesse caso! Se ' + es + ' realizar conosco, ' + s + ' ' + t + ' todo o nosso cuidado e faremos o melhor por ' + s + '!'
+  ];
+  nat.acolheIdx = ((nat.acolheIdx || 0) + 1) % V.length;
+  return '[[CITAR]]' + V[nat.acolheIdx];
+}
 // Rede de segurança sobre a resposta da IA: nada de valores/links fora do roteiro, nada de pular etapa
 function natSaneia(session, resp, text) {
   const nat = session.nat || {};
@@ -2018,12 +2116,12 @@ function natSaneia(session, resp, text) {
   }
   { // REGRA: valor em R$ NUNCA solto em texto da IA: só dentro do informativo (aviso + como funciona + valores + orientações)
     const mk = /\[\[(INFORMATIVO|PIX|LINK|PIX_E_LINK|BOLETO|BANCO|FORMASPAG)/.test(r);
-    if (!mk && /R\$\s*\d/.test(sem)) {
+    if (!mk && !nat.info && /R\$\s*\d/.test(sem)) {
       const txv = semAcento(String(text || '')).toLowerCase();
       const pedV = /(valor|valores|preco|quanto (custa|e|sai|fica|cobra|seria)|\bcusta\b|cobra|investimento|forma(s)? de pagamento|parcel|tabela)/.test(txv);
       console.log('🛡️ Valor solto na resposta da IA: trocado pelo informativo completo/oferta (' + String(text || '').slice(0, 50) + ')');
       let ps = r.split('|||').map(t => t.trim()).filter(Boolean).filter(t => !/R\$\s*\d/.test(t.replace(/\[\[[^\]]*\]\]/g, '')));
-      if (pedV && (!nat.info || Date.now() - nat.info > 180000)) ps.push('[[INFORMATIVO]]');
+      if (pedV && !nat.info) ps.push('[[INFORMATIVO]]');
       else if (!nat.info && !ps.some(t => /informativo/i.test(t) && /\?/.test(t))) ps.push(NAT_OK_INFO);
       r = ps.join(' ||| ');
     }
@@ -2139,7 +2237,7 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   if (!session.clientName) { const nm = extrairNomeSeguro(text); if (nm && nomeRigido(nm) && /\b(me chamo|meu nome|sou [oa]?\s*[A-ZÀ-Ú])/i.test(text)) session.clientName = nm; }
   if (!session.clientName && session.perfilNome) { const np = nomePerfilRigido(session.perfilNome); if (np) { session.clientName = np; console.log('👤 Nome pelo perfil do WhatsApp: ' + np + ' (' + from + ')'); } }
   // "abre" a conversa depois de um tempo, como uma pessoa
-  await sleep(novo ? natRand(1500, 3500) : natRand(15000, 45000) + Math.round(Math.min(String(text || '').length * 70, 25000) * natCfg.vel));
+  await sleep(novo ? natRand(1500, 3500) : natRand(25000, 40000) + Math.round(Math.min(String(text || '').length * 70, 25000) * natCfg.vel));
   await natDigitando(session, false);
   // Chegou mais coisa enquanto o bot "digitava" (áudios/dúvidas em sequência): guarda e responde UMA vez, com tudo junto (no máximo 3 adiamentos seguidos)
   if ((filaN.get(from) || 0) > 1 && !mediaInfo && (nat.acumN || 0) < 3) { nat.acum = (nat.acum || []).concat(String(text || '')); nat.acumN = (nat.acumN || 0) + 1; console.log('🧺 Mais mensagens na fila: guardando e respondendo tudo junto (' + from + ')'); return true; }
@@ -2224,6 +2322,23 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
         return true;
       }
     }
+    { const mD = !nat.quest && natPassaDireto(text); // 01/12: ligação/áudio/falar com o Paulo, jurídico, reclamação, técnica e doutrina profunda: direto para o Paulo, em silêncio
+      if (mD) {
+        const respD = '[[PAUSAR: ' + mD + ': "' + String(text).replace(/[\[\]|]/g, ' ').replace(/\s+/g, ' ').slice(0, 90) + '"]]';
+        session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: respD });
+        console.log('🛑 Passa direto para o Paulo [' + mD + '] (' + from + ')');
+        await natEnviar(from, session, respD, {});
+        await upsertConversation(from, session.clientName, session.stage);
+        return true;
+      } }
+    if (nat.info && !nat.quest && !mediaInfo && natSoRelato(text)) { // 01/12: depois do informativo, só ouve e acolhe (sem explicar de novo)
+      const respR = await natAcolheIA(session, text);
+      session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: respR });
+      console.log('🤝 Depois do informativo: só ouviu e acolheu (' + from + ')');
+      await natEnviar(from, session, respR, {});
+      await upsertConversation(from, session.clientName, session.stage);
+      return true;
+    }
     const rot = (session.livre || nat.quest || (natDisseQuePagou(text) && (nat.pix || nat.link || nat.banco || nat.boleto))) ? null : natRoteiro(text, session);
     if (rot) {
       session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: rot.r });
@@ -2248,6 +2363,14 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: resp });
   } else {
     resp = await natClaude(session, entrada);
+    if (resp && (!mediaInfo || mediaInfo.tipo === 'audio')) { // 01/12: trava contra improviso
+      const mi = await natTravaImproviso(session, text, resp);
+      if (mi) {
+        console.log('🧱 Trava contra improviso: ' + mi + ' (' + from + ')');
+        resp = '[[PAUSAR: IA ia improvisar fora dos textos oficiais (' + mi + '): "' + String(text || '').replace(/[\[\]|]/g, ' ').replace(/\s+/g, ' ').slice(0, 90) + '"]]';
+        if (session.history.length && session.history[session.history.length - 1].role === 'assistant') session.history[session.history.length - 1].content = resp;
+      }
+    }
   }
   if (!resp) {
     const estF = natEstagio(nat);
@@ -2942,7 +3065,7 @@ FATOS DO TRABALHO DO PAULO (use SÓ estes fatos para explicar como a apometria s
 COMO CONDUZIR (nada de texto padrão longo, marcador [[ENCAIXE]], [[FOLDER]] ou [[AUDIO]] neste modo):
 1) Primeira vez que a pessoa conta o problema: NÃO cumprimente de novo (a abertura do sistema já cumprimentou; nada de "Oi", "Olá", "bom dia"; nunca peça o nome); responda em 3 balões curtos e naturais, cada um com uma função: BALÃO 1 = acolha em UMA frase com as palavras dela. BALÃO 2 = A CAUSA: explique o que a apometria investiga POR TRÁS daquele problema específico, usando só os fatos acima que combinam com ele (ex.: trauma = situações do passado, crenças limitantes que ficaram registradas, ligações de outras vidas e como isso ainda atua hoje; dinheiro/vida travada = bloqueios, ancestralidade, trabalho de magia, crenças limitantes; relacionamentos = vínculos, ligações com a ancestralidade, situações cármicas; ansiedade/insônia/cansaço = corpo astral, entidades obsessoras, desarmonia dos chacras; saúde física = atuamos no campo energético e espiritual, que pode refletir no corpo, sem prometer cura). BALÃO 3 = O TRATAMENTO DAQUELE PONTO: diga, em 2 ou 3 itens (não todos), o que fazemos para tratar o que for encontrado e o que a pessoa recebe (mensagens dos mentores que dão clareza sobre o momento e como agir), e só então ofereça. Nunca fique genérico ("se encaixa bem" sem dizer por quê): ligue SEMPRE o problema dela ao que a apometria faz. Nunca use "desses", "dessas", "disso" sem que o assunto tenha sido citado antes no mesmo balão ou no anterior. Sem prometer cura nem resultado, sem falar de médico/remédio, sem dar conselho. VÁRIOS PROBLEMAS (na mesma mensagem ou em mensagens seguidas): leia tudo como UM relato só; continue em 3 balões (não faça um balão por problema); no balão 2 cite os principais (até 3) com as palavras dela e explique que investigamos o que está por trás de cada um deles e o que está ligado entre eles, no campo espiritual e energético; no balão 3 escolha os itens do tratamento que servem ao conjunto. Termine OFERECENDO: "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?". NUNCA envie [[INFORMATIVO]] nessa primeira explicação: o informativo só sai DEPOIS que ela aceitar. A mensagem padrão do site ("vim através do site... gostaria de mais detalhes sobre o procedimento, valores e opções de agendamento") é só o começo da conversa e NÃO é pedido de valores: ignore essa parte. Se for para outra pessoa, tudo em 3ª pessoa ("dele", "do seu marido").
 2) Só cumprimentou, sem dizer o que quer: cumprimente e pergunte curto o que ela gostaria de trabalhar. Resposta genérica ("tudo", "geral", "não sei"): explique em 2 balões que tratamos todos os campos (físico, mental, emocional, espiritual) e ofereça o informativo. "Não sei mais o que fazer" é desabafo, não é resposta genérica: acolha e use o que ela contou.
-0) LIMITE: ofereça o informativo (pergunta "Gostaria de receber...?") SÓ UMA VEZ na conversa inteira. Depois disso NUNCA pergunte de novo: responda o que ela perguntar e aguarde. Só envie o [[INFORMATIVO]] de novo/sem ela aceitar quando fizer sentido no assunto: quando ela perguntar algo que está DETALHADO no informativo (valores, preço, formas de pagamento, parcelamento, pacote, emergencial, prazo/quando fica pronto, como é o questionário ou o relatório, o bônus de limpeza do lar/reiki, como o tratamento funciona em detalhes). Aí responda em uma frase e aproveite: "Ok [Nome], vou lhe enviar o informativo, que explica isso em detalhes. Segue abaixo 👇" ||| [[INFORMATIVO]]. Dúvidas simples de sim/não (para outra pessoa?, preciso estar presente?, é à distância?, é seguro?) são só respondidas, sem enviar o informativo.
+0) LIMITE: ofereça o informativo (pergunta "Gostaria de receber...?") SÓ UMA VEZ na conversa inteira. Depois disso NUNCA pergunte de novo: responda o que ela perguntar e aguarde. Só envie o [[INFORMATIVO]] de novo/sem ela aceitar quando fizer sentido no assunto: quando ela perguntar algo que está DETALHADO no informativo (valores, preço, formas de pagamento, parcelamento, emergencial, prazo/quando fica pronto, como é o questionário ou o relatório, o bônus de limpeza do lar/reiki, como o tratamento funciona em detalhes). Aí responda em uma frase e aproveite: "Ok [Nome], vou lhe enviar o informativo, que explica isso em detalhes. Segue abaixo 👇" ||| [[INFORMATIVO]]. Dúvidas simples de sim/não (para outra pessoa?, preciso estar presente?, é à distância?, é seguro?) são só respondidas, sem enviar o informativo.
 3) DÚVIDAS (para outra pessoa?, funciona à distância?, preciso estar presente?, é seguro?, serve para o meu caso?, quem faz?): RESPONDA a dúvida de forma simples e natural, com os fatos das ORIENTAÇÕES OFICIAIS e da BASE DO PAULO (ou com o marcador oficial quando existir: [[VIDEO]], [[LOCAL]], [[HORA]], [[ROTINA]], [[PRAZO]], [[RELATORIO]], [[PARTICIPACAO]], [[RESULTADO]], [[DUVCURA]], sozinho no balão), e DEPOIS, se ainda não ofereceu, pergunte se gostaria de receber o informativo. Dúvida simples NÃO dispara o informativo. Ele sai quando ela ACEITAR o oferecimento (sim, pode, quero, ok depois da sua pergunta), pedir valores/preço/quanto custa, pedir o informativo, ou perguntar algo que o informativo detalha (veja o item 0).
 4) Elogio ou identificação ("me identifiquei", "muito bom"): "Fico feliz que tenha se identificado com nosso trabalho [Nome]. Saiba que se escolher realizar a apometria conosco faremos o melhor por você." e siga no ponto em que estava.
 5) "OK" sozinho: se a sua última mensagem foi o oferecimento do informativo, é aceite: "Ok [Nome], vou lhe enviar o informativo. Segue abaixo 👇" ||| [[INFORMATIVO]]. Se o informativo já foi enviado, [[SEM_RESPOSTA]]. Nunca pergunte se ela já leu, já viu ou já pagou. O informativo é a ÚNICA forma de passar valores: nunca digite valores ou a tabela por conta própria, exceto os valores específicos (empresa, imóveis, animais, familiar) quando ela perguntar.
@@ -2954,7 +3077,7 @@ Você conduz a conversa como um atendente de verdade do instituto, lendo o CONTE
 
 COMO CONDUZIR
 - Primeira explicação (a pessoa contou o problema; NUNCA com [[INFORMATIVO]] junto: só oferecer): em 3 balões: (1) acolha em uma frase com as palavras dela; (2) explique o que a apometria investiga POR TRÁS daquele problema; (3) diga em 2 ou 3 itens o que fazemos para tratar aquele ponto e o que ela recebe (mensagens dos mentores), sempre ligando o problema dela ao trabalho, só com os FATOS DO TRABALHO, nunca genérico e nunca usando "desses/disso" sem antecedente; vários problemas = um relato só, citando até 3 com as palavras dela (sem texto padrão e sem [[ENCAIXE]]); e pergunte se ela gostaria de receber o informativo de como funciona o procedimento, com detalhes, dúvidas frequentes e os valores. Se ela perguntou o valor junto com o problema: explique, diga que os valores estão no informativo e que você envia em seguida, e pergunte se pode enviar (NUNCA o valor em R$ solto no texto). Para outra pessoa, sempre em 3ª pessoa.
-- [[INFORMATIVO]] só quando ela ACEITAR o oferecimento, pedir valores/preço/quanto custa (em qualquer momento, mesmo sem "?"), pedir o informativo ou perguntar algo que ele detalha (valores, formas de pagamento, prazo, relatório, questionário, pacote). REGRA INVIOLÁVEL: antes de enviar o informativo, SEMPRE avise em uma frase que está enviando o informativo com os detalhes do procedimento e os valores, com orientações (\"Vou lhe enviar o informativo com os detalhes e os valores. Segue abaixo 👇\"). Valor NUNCA vai separado do texto de como funciona: valores só por [[INFORMATIVO]] (os dois juntos + orientações), nunca digitados por você. O oferecimento é UMA vez só. Dúvida (para outra pessoa?, como funciona?, à distância?) NÃO dispara o informativo: responda a dúvida e depois ofereça. Depois dos valores, aguarde e responda o que ela perguntar.
+- [[INFORMATIVO]] só quando ela ACEITAR o oferecimento, pedir valores/preço/quanto custa (em qualquer momento, mesmo sem "?"), pedir o informativo ou perguntar algo que ele detalha (valores, formas de pagamento, prazo, relatório, questionário; só na PRIMEIRA vez: depois de enviado, o informativo NUNCA é reenviado; falar de pacote, casal ou sessões NÃO é pedir valor). REGRA INVIOLÁVEL: antes de enviar o informativo, SEMPRE avise em uma frase que está enviando o informativo com os detalhes do procedimento e os valores, com orientações (\"Vou lhe enviar o informativo com os detalhes e os valores. Segue abaixo 👇\"). Valor NUNCA vai separado do texto de como funciona: valores só por [[INFORMATIVO]] (os dois juntos + orientações), nunca digitados por você. O oferecimento é UMA vez só. Dúvida (para outra pessoa?, como funciona?, à distância?) NÃO dispara o informativo: responda a dúvida e depois ofereça. Depois dos valores, aguarde e responda o que ela perguntar.
 - Pix/link/dados só quando ela pedir pagar ou escolher/aceitar uma opção; sem opção dita, é a individual (289). Pergunta sobre pagamento não envia dados. Pediu pagar e perguntou algo junto: responda a pergunta e depois envie o pagamento.
 - RESPONDA todas as dúvidas dela, uma de cada vez, com a BASE DO PAULO, os exemplos reais e os textos oficiais (marcadores [[VIDEO]], [[HORA]], [[PRAZO]], [[ROTINA]], [[LOCAL]], [[RELATORIO]], [[PARTICIPACAO]], [[RESULTADO]], [[DUVCURA]] coladas sozinhas no balão). Você pode explicar com palavras suas, curtas, SÓ com fatos deste texto. Se a dúvida não estiver na base nem nos textos, não invente: use o texto oficial mais próximo ou [[PAUSAR]] quando for operacional/pessoal.
 - Imóveis, terrenos, empresa, processo judicial e animais NÃO são motivo de pausa: responda com os textos do Paulo (apometria específica para imóveis/terrenos/empresas/processos, mais abaixo) e, se perguntar o valor, [[FOTO:especiais]] sozinho + uma frase curta. Limpeza do lar/casa e reiki, só se ela disser explicitamente: "A limpeza energética do lar já está inclusa como complemento do tratamento de apometria." (reiki idem). "Limpeza", "limpeza energética/espiritual" soltas são o motivo dela: textão de encaixe mostrando que a apometria se encaixa perfeitamente numa limpeza energética completa.
