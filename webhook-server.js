@@ -1079,8 +1079,8 @@ function setPausado(phone, pausado) {
 
 // ─── MODO NATURAL (atendimento no estilo do Paulo, sem menus) ─────────────────
 // Ligado por configuração: modo_bot = 'natural' (todos) ou natural_fones = lista de números de teste.
-const NAT_SAUDACAO = "Olá, seja bem-vindo à Apometria Brasil e agradecemos o seu contato.\n\nO Instituto Apometria Brasil é especializado na realização de apometria, investigação espiritual, corte de vínculos energéticos e desobsessões, com coordenação do apometra Paulo Rodrigues.\n\nNeste atendimento você pode tirar suas dúvidas, receber os detalhes do procedimento e realizar o seu agendamento.";
-const NAT_SAUDACAO_PERG = 'O que está acontecendo e o que você gostaria de trabalhar na sessão? Assim podemos lhe orientar melhor.';
+const NAT_SAUDACAO = ''; // abertura nova: ver natAbertura()
+const NAT_SAUDACAO_PERG = 'O que você gostaria de trabalhar na sessão? Assim podemos lhe orientar melhor.';
 const NAT_LOCAL = 'Te explicando melhor, nós somos de São José do Rio Preto-SP, apesar de também realizarmos a apometria presencial, nossos trabalhos são realizados em sua grande maioria a distância e para todo o Brasil e exterior. Para esse tipo de trabalho não tem a necessidade do consulente estar presente, uma vez que a conexão com o corpo astral é feita através de diversas informações que colhemos em nosso questionário inicial, minha sensibilidade como médium e também através do auxílio dos mentores espirituais presentes na sessão e para estes a barreira de espaço não tem nenhuma representatividade.';
 const NAT_VIDEO = 'Te explicando melhor, no caso do trabalho de apometria em si, ocorre através de uma sessão sensitivo/mediúnica em equipe. O consulente não participa efetivamente no momento da apometria. Após o término da sessão eu reúno as informações e entro em contato para realizar os envios com os relatórios finais e conclusão do caso.';
 const NAT_HORA = 'Nós não costumamos avisar e nem recomendamos que você saiba a hora exata da sessão de apometria pelo motivo de que possíveis entidades obsessoras ou influenciações que possam estar presentes no seu campo ou da casa também se preparam contra o nosso trabalho, por incrível que pareça! Por esse motivo e por estratégia passamos que ao final do prazo estipulado, todas as etapas do trabalho serão concluídas.';
@@ -1218,8 +1218,8 @@ JEITO DE ESCREVER DO PAULO
 - Fala em primeira pessoa ("faço", "envio", "minha equipe"); a equipe tem 4 médiuns sensitivos contando com ele, que é o coordenador e dirigente.
 
 CAMINHO DA CONVERSA (siga a ordem, um passo por vez; a saudação inicial o sistema já enviou)
-1) A pessoa contou pela PRIMEIRA vez, de forma ESPECÍFICA, o que quer trabalhar (o texto de encaixe ainda não foi enviado): responda em QUATRO balões:
-   a) cumprimento em balão próprio e PRIMEIRO, SEMPRE ("Oi [Nome], ${periodo}. Tudo bem?"; sem nome: "Oi, ${periodo}. Tudo bem?") e depois, em outro balão, "Ok, entendo perfeitamente essa situação. Vou lhe explicar tudo o que podemos realizar através da Apometria e as possibilidades nesse caso." (em balão próprio, nunca junto do texto de encaixe)
+1) A pessoa contou pela PRIMEIRA vez, de forma ESPECÍFICA, o que quer trabalhar (o texto de encaixe ainda não foi enviado): responda em TRÊS balões:
+   a) NÃO cumprimente (o sistema já cumprimentou na abertura: nada de "Oi", "Olá", "bom dia", "tudo bem?"); comece direto, em balão próprio, com "Ok, entendo perfeitamente essa situação. Vou lhe explicar tudo o que podemos realizar através da Apometria e as possibilidades nesse caso." (em balão próprio, nunca junto do texto de encaixe)
    b) o TEXTO DE ENCAIXE: você NÃO escreve esse texto. Escreva SOMENTE o marcador [[ENCAIXE: assunto]], em que "assunto" é o problema que a pessoa relatou, nas PALAVRAS DELA, numa frase curta que complete "...questões pessoais específicas como ___" (ex.: [[ENCAIXE: a ansiedade e a dificuldade para dormir]]; [[ENCAIXE: os problemas financeiros e a sensação de que a vida não anda]]). O sistema monta sozinho o texto longo do Paulo (mentores, ancestralidade, magia, obsessores, reprogramação) em um único balão. REGRA PRINCIPAL: o assunto é SEMPRE o que a pessoa mencionou; é PROIBIDO acrescentar assuntos que ela não falou. Sem aspas, sem ponto final dentro do marcador, no máximo 15 palavras.
    c) [[FOLDER]] sozinho no balão (problema ESPECÍFICO): o sistema envia sozinho, no fim, a pergunta "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?". Você NUNCA menciona folder, imagem, PDF ou áudio nem escreve "vou te enviar" (o informativo, os valores, o PDF e o áudio dos diferenciais só saem depois que ela aceitar; NÃO existe mais foto/folder nem áudio no início). NÃO use [[AUDIO]] aqui: o áudio de explicação genérica é SÓ para quem quer tratar tudo, vários assuntos ou não especificou (passo 2B). REGRAS: só UM envio de áudio por conversa (se já foi, o sistema ignora). Se a conversa começou de outro jeito (ela fez perguntas antes de contar o motivo), responda às dúvidas com os textos oficiais, NUNCA force a pessoa a contar de novo o motivo, e envie [[ENCAIXE: ...]] ||| [[FOLDER]] logo depois que ela contar o problema (passo 3B), sempre depois de acolher o que ela disse.
    d) NÃO escreva mais nada depois do marcador: o sistema envia sozinho a pergunta se ela quer receber o informativo. Quando ela aceitar (sim, ok, pode, quero, pode mandar...), responda "Ok [Nome], vou lhe enviar o informativo. Segue abaixo 👇" ||| [[INFORMATIVO]] (o sistema envia o texto de como funciona, os valores, o PDF de orientações e um áudio dos diferenciais). Se ela fizer outras perguntas antes de aceitar, responda com os textos oficiais deste roteiro e depois retome a pergunta do informativo.
@@ -1363,6 +1363,21 @@ function nomePerfil(raw) {
   if (NAT_NAO_NOME.test(x) || TITULOS_NOME.has(x) || !nomePlausivel(w)) return '';
   return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 }
+// Nome RÍGIDO (só para a abertura e para o nome guardado): uma só palavra, só letras, 3 a 15 caracteres, inicial maiúscula e o resto minúsculo, fora das listas de nomes inválidos. Na dúvida, sem nome.
+const NOME_BLOQ = new Set('loja studio estudio oficial official store shop clinica empresa contato atendimento vendas suporte admin usuario whatsapp zap meu minha sem nome instituto espaco casa grupo equipe team ltda mei moto motos auto pet bar salao atelie barbearia consultorio terapia terapias terapeuta apometria reiki mae pai vovo tia tio amor vida princesa linda lindo deus jesus anjo bebe luz paz rei rainha filha filho esposa marido cliente amiga amigo test teste'.split(' '));
+function nomeRigido(w) {
+  w = String(w || '').trim();
+  if (!/^\p{Lu}\p{Ll}{2,14}$/u.test(w)) return false;
+  const x = semAcento(w);
+  return !NOME_BLOQ.has(x) && !NAT_NAO_NOME.test(x) && !TITULOS_NOME.has(x) && nomePlausivel(w);
+}
+function nomePerfilRigido(raw) {
+  const s = String(raw || '').trim();
+  if (!/^\p{Lu}\p{Ll}+(?:\s+(?:d[aeo]s?|e|\p{Lu}\p{Ll}+)){0,3}$/u.test(s)) return '';
+  const tok = s.split(/\s+/)[0];
+  return nomeRigido(tok) ? tok : '';
+}
+function natAbertura(nome) { return 'Olá, ' + saudacao() + (nome ? ', ' + nome : '') + '. Agradecemos o seu contato.'; }
 const NAT_LINKS = { individual: ['Sessão de Apometria', 'https://mpago.li/2LvFGYD'], emergencial: ['Sessão de Apometria Emergencial', 'https://mpago.li/2rMEjbs'], pacote: ['Pacote 4x sessões de Apometria', 'https://mpago.li/26zevnv'], familiar: ['Pacote familiar', 'https://mpago.li/1EZ8Rqy'], dois: ['Dois trabalhos da mesma família', 'https://mpago.li/1exmCjM'], empresa: ['Apometria para empresa', 'https://mpago.li/1tmmLwP'], imoveis: ['Apometria para imóveis', 'https://mpago.li/2auDbze'], animais: ['Apometria para animais', 'https://mpago.li/1wfQuFU'] };
 const NAT_POS_LINK = 'Assim que efetuar o pagamento me mande o comprovante para que eu possa dar baixa em minha contabilidade, realizar o envio do questionário inicial e demais instruções. Grato 🙏.';
 // Emojis: só os que o Paulo usa, e 🙏 apenas nas mensagens em que ele costuma usar
@@ -1522,6 +1537,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
   }
   // cumprimento SEMPRE em balão separado e primeiro, no horário certo, quando a IA abre a explicação sem cumprimentar
   { const ehSaud = x => /^(oi+|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(x.replace(/\[\[[^\]]*\]\]/g, '').trim());
+    if (nat.cumpAbertura) { nat.cumpAbertura = false; nat.cumpExp = true; const sem = partes.filter(x => !(ehSaud(x) && x.replace(/\[\[[^\]]*\]\]/g, '').trim().split(/\s+/).length <= 9)); if (sem.length) partes = sem; }
     if (partes.some(ehSaud)) nat.cumpExp = true;
     else if (!nat.cumpExp && (!nat.saudou || partes.some(x => /\[\[(ENCAIXE|AUDIO|FOLDER)|vou lhe explicar/i.test(x))) && (nat.saidas || []).length <= 1 && partes.length) { nat.cumpExp = true; const nm = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''; partes.unshift('Oi' + nm + ', ' + saudacao() + '. Tudo bem?'); } }
   // a pessoa perguntou "tudo bem?" / "como vai?": o bot NÃO devolve a cortesia, só cumprimenta e segue o fluxo
@@ -2042,8 +2058,8 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   const ddd17 = (() => { const d = String(from || '').replace(/\D/g, ''); return (d.startsWith('55') ? d.slice(2, 4) : d.slice(0, 2)) === '17'; })();
   const so17 = ddd17 && !ehAdmin(from) && !(YC.enabled && (YC.ehFixoTeste(from) || YC.isTester(from)));
   if (so17 && (!novo || nat.saudou)) { console.log('🔕 DDD 17: sem resposta automática (' + from + ')'); session.natSilencio = Date.now(); return true; }
-  if (!session.clientName) { const nm = extrairNomeSeguro(text); if (nm && /\b(me chamo|meu nome|sou [oa]?\s*[A-ZÀ-Ú])/i.test(text)) session.clientName = nm; }
-  if (!session.clientName && session.perfilNome) { const np = nomePerfil(session.perfilNome); if (np) { session.clientName = np; console.log('👤 Nome pelo perfil do WhatsApp: ' + np + ' (' + from + ')'); } }
+  if (!session.clientName) { const nm = extrairNomeSeguro(text); if (nm && nomeRigido(nm) && /\b(me chamo|meu nome|sou [oa]?\s*[A-ZÀ-Ú])/i.test(text)) session.clientName = nm; }
+  if (!session.clientName && session.perfilNome) { const np = nomePerfilRigido(session.perfilNome); if (np) { session.clientName = np; console.log('👤 Nome pelo perfil do WhatsApp: ' + np + ' (' + from + ')'); } }
   // "abre" a conversa depois de um tempo, como uma pessoa
   await sleep(novo ? natRand(1500, 3500) : natRand(15000, 45000) + Math.round(Math.min(String(text || '').length * 70, 25000) * natCfg.vel));
   await natDigitando(session, false);
@@ -2061,11 +2077,11 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   const soSite = !/\?/.test(natExtra) && semAcento(natExtra).replace(/[^a-z ]/g, ' ').trim().split(/\s+/).filter(Boolean).length <= 3;
   if (RE_MSG_SITE.test(text) && !soSite) console.log('🧩 Mensagem padrão + outra mensagem junta: saudação curta e segue respondendo (' + from + ')');
   if (novo && !ctx.pago) {
-    const sd = soSite ? NAT_SAUDACAO : NAT_SAUDACAO_CURTA;
-    { const logoArqN = acharFoto('logo'); const logoUrlN = logoArqN ? `${PUBLIC_BASE}/media/${logoArqN}` : LOGO_URL; // mesma imagem horizontal do instituto do atendimento da madrugada, com a abertura como legenda
-      const imgOkN = logoUrlN ? await sendImage(from, logoUrlN, sd) : false; if (imgOkN) await saveMessage(from, 'out', sd); else await sendMessage(from, sd); }
+    const nomeG = (() => { const t0 = String(session.clientName || '').trim().split(/\s+/)[0]; return nomeRigido(t0) ? t0 : ''; })();
+    const sd = natAbertura(nomeG); // 1ª mensagem: só o cumprimento pelo horário (e o nome, se seguro); sem imagem nem texto do instituto
+    await sendMessage(from, sd);
     // 1ª saudação sai quase instantânea (como a mensagem automática do WhatsApp); o resto da conversa segue o ritmo humano
-    nat.saudou = Date.now(); nat.saidas = (nat.saidas || []).concat({ t: sd, ts: Date.now() }).slice(-12);
+    nat.saudou = Date.now(); nat.cumpAbertura = true; nat.cumpExp = true; nat.saidas = (nat.saidas || []).concat({ t: sd, ts: Date.now() }).slice(-12);
     let sdH = sd;
     if (soSite) { await sleep(2500); await sendMessage(from, NAT_SAUDACAO_PERG); nat.saidas = nat.saidas.concat({ t: NAT_SAUDACAO_PERG, ts: Date.now() }).slice(-12); sdH = sd + '\n\n' + NAT_SAUDACAO_PERG; } // só a mensagem do site: abertura do instituto e, em seguida, a pergunta do que quer tratar
     session.history.push({ role: 'user', content: text }, { role: 'assistant', content: sdH });
@@ -2802,7 +2818,7 @@ FATOS DO TRABALHO DO PAULO (use SÓ estes fatos para explicar como a apometria s
 - Em problema de saúde física: a apometria atua no campo energético e espiritual, e o que é tratado nesse plano pode refletir também no corpo físico; NÃO prometemos cura e NÃO substituímos o médico (só falar disso se a pessoa perguntar).
 
 COMO CONDUZIR (nada de texto padrão longo, marcador [[ENCAIXE]], [[FOLDER]] ou [[AUDIO]] neste modo):
-1) Primeira vez que a pessoa conta o problema: um balão de cumprimento pelo horário ("Oi [Nome], boa tarde." / sem nome: "Oi, boa tarde."; nunca peça o nome), depois acolha em UMA frase curta com as palavras dela e explique, em 2 a 3 balões curtos e naturais, COMO a apometria se encaixa NO CASO DELA, usando os fatos acima (escolha só os que combinam com o que ela contou; não despeje todos). Sem prometer cura, sem falar de médico/remédio, sem dar conselho. Termine OFERECENDO: "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?". NUNCA envie [[INFORMATIVO]] nessa primeira explicação: o informativo só sai DEPOIS que ela aceitar. A mensagem padrão do site ("vim através do site... gostaria de mais detalhes sobre o procedimento, valores e opções de agendamento") é só o começo da conversa e NÃO é pedido de valores: ignore essa parte. Se for para outra pessoa, tudo em 3ª pessoa ("dele", "do seu marido").
+1) Primeira vez que a pessoa conta o problema: NÃO cumprimente de novo (a abertura do sistema já cumprimentou; nada de "Oi", "Olá", "bom dia"; nunca peça o nome); acolha em UMA frase curta com as palavras dela e explique, em 2 a 3 balões curtos e naturais, COMO a apometria se encaixa NO CASO DELA, usando os fatos acima (escolha só os que combinam com o que ela contou; não despeje todos). Sem prometer cura, sem falar de médico/remédio, sem dar conselho. Termine OFERECENDO: "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?". NUNCA envie [[INFORMATIVO]] nessa primeira explicação: o informativo só sai DEPOIS que ela aceitar. A mensagem padrão do site ("vim através do site... gostaria de mais detalhes sobre o procedimento, valores e opções de agendamento") é só o começo da conversa e NÃO é pedido de valores: ignore essa parte. Se for para outra pessoa, tudo em 3ª pessoa ("dele", "do seu marido").
 2) Só cumprimentou, sem dizer o que quer: cumprimente e pergunte curto o que ela gostaria de trabalhar. Resposta genérica ("tudo", "geral", "não sei"): explique em 2 balões que tratamos todos os campos (físico, mental, emocional, espiritual) e ofereça o informativo. "Não sei mais o que fazer" é desabafo, não é resposta genérica: acolha e use o que ela contou.
 0) LIMITE: ofereça o informativo (pergunta "Gostaria de receber...?") SÓ UMA VEZ na conversa inteira. Depois disso NUNCA pergunte de novo: responda o que ela perguntar e aguarde. Só envie o [[INFORMATIVO]] de novo/sem ela aceitar quando fizer sentido no assunto: quando ela perguntar algo que está DETALHADO no informativo (valores, preço, formas de pagamento, parcelamento, pacote, emergencial, prazo/quando fica pronto, como é o questionário ou o relatório, o bônus de limpeza do lar/reiki, como o tratamento funciona em detalhes). Aí responda em uma frase e aproveite: "Ok [Nome], vou lhe enviar o informativo, que explica isso em detalhes. Segue abaixo 👇" ||| [[INFORMATIVO]]. Dúvidas simples de sim/não (para outra pessoa?, preciso estar presente?, é à distância?, é seguro?) são só respondidas, sem enviar o informativo.
 3) DÚVIDAS (para outra pessoa?, funciona à distância?, preciso estar presente?, é seguro?, serve para o meu caso?, quem faz?): RESPONDA a dúvida de forma simples e natural, com os fatos das ORIENTAÇÕES OFICIAIS e da BASE DO PAULO (ou com o marcador oficial quando existir: [[VIDEO]], [[LOCAL]], [[HORA]], [[ROTINA]], [[PRAZO]], [[RELATORIO]], [[PARTICIPACAO]], [[RESULTADO]], [[DUVCURA]], sozinho no balão), e DEPOIS, se ainda não ofereceu, pergunte se gostaria de receber o informativo. Dúvida simples NÃO dispara o informativo. Ele sai quando ela ACEITAR o oferecimento (sim, pode, quero, ok depois da sua pergunta), pedir valores/preço/quanto custa, pedir o informativo, ou perguntar algo que o informativo detalha (veja o item 0).
