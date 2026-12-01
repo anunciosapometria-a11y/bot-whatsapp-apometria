@@ -335,10 +335,10 @@ Assim que fizer, nos envie o comprovante para darmos baixa na contabilidade, rea
 4) COMPROVANTE. Quando o cliente enviar o comprovante (o sistema avisa com a frase "[Cliente enviou um comprovante/imagem/documento]"), responda com TRÊS mensagens separadas por "|||":
    - Primeira: agradeça, diga que recebemos e que vamos redirecionar o atendimento, e que agora enviamos o questionário inicial, que traz perguntas sobre ela e seus objetivos para o estudo do caso.
    - Segunda: o link https://apometriabrasil.com.br/questionario-inicial/ e a frase "Fique à vontade para responder no seu tempo." seguida, na mesma mensagem, da observação: "*Observação:* responda o questionário no nome da pessoa que vai realizar o trabalho. Se for para outra pessoa, preencha em nome dela, com o máximo de informações que souber."
-   - Terceira: peça que, depois de enviar o questionário, ela escreva aqui na conversa o nome completo junto com o endereço da residência (para a apometria do lar), para a nossa equipe fazer a conferência do questionário. Aceite do jeito que vier e nunca peça mais informações (CEP, número, complemento ou outro dado). O endereço da pessoa só é pedido aqui, depois do pagamento.
+   - Terceira: o sistema envia sozinho o pedido para que, depois de enviar o questionário, ela escreva aqui na conversa o nome completo (no pacote, de quem irá realizar as sessões) para realizarmos a conferência. Não repita esse pedido e nunca peça endereço nem outros dados.
    Não confirme valor nem prazo que você não consiga ver no comprovante, apenas receba.
 
-5) QUESTIONÁRIO RESPONDIDO. Quando a pessoa avisar que respondeu o questionário ou mandar o endereço (aceite o endereço do jeito que vier, sem pedir mais informações): agradeça pelo nome, diga que vamos conferir o recebimento e avisar se faltar algo (você não consegue ver o questionário, então nunca diga que já conferiu). Diga que agora é só aguardar o prazo da opção escolhida (15 dias úteis na individual, 8 no emergencial) para a entrega e finalização do trabalho, e que, no momento do envio dos relatórios finais, os relatórios finais serão enviados por este mesmo número, aqui na conversa, para entregar os áudios do relatório. Se o trabalho for para mais de uma pessoa, cada uma responde o seu questionário: confirme os nomes que ela informar. Diga que qualquer dúvida pode ser enviada aqui.
+5) QUESTIONÁRIO RESPONDIDO. Quando a pessoa avisar que respondeu o questionário ou mandar o endereço (aceite o endereço do jeito que vier, sem pedir mais informações): agradeça pelo nome e diga que recebemos as respostas (nunca diga que já conferiu o conteúdo nem que "estamos conferindo"). Diga que agora é só aguardar o prazo da opção escolhida (15 dias úteis na individual, 8 no emergencial) para a entrega e finalização do trabalho, e que, no momento do envio dos relatórios finais, os relatórios finais serão enviados por este mesmo número, aqui na conversa, para entregar os áudios do relatório. Se o trabalho for para mais de uma pessoa, cada uma responde o seu questionário: confirme os nomes que ela informar. Diga que qualquer dúvida pode ser enviada aqui.
 
 6) DEPOIS DO QUESTIONÁRIO. O andamento do trabalho é do Paulo. Nunca diga que a sessão já foi feita, nunca prometa dia para o relatório e nunca confirme data de início. Se a pessoa perguntar quando começa, explique como em RESPOSTAS RÁPIDAS. Se perguntar do relatório antes do fim do prazo, lembre o prazo. Se o prazo já passou, ou ela insistir, passe para o Paulo.
 
@@ -359,7 +359,7 @@ Seu objetivo é levar a pessoa ao próximo passo da venda, sem pressão e sem re
 - VÁRIAS COISAS JUNTAS: a pessoa costuma mandar o relato e perguntas (data, prazo, valor, como funciona) em mensagens seguidas ou na mesma mensagem. Leia tudo como UMA conversa e responda cada parte, na ordem: primeiro acolha o relato (abertura + [[ENCAIXE: assunto]]); depois reconheça a pergunta com uma frase curta (ex.: "Sobre o prazo para a realização do seu atendimento, vou lhe enviar o informativo, que traz os prazos, os detalhes e os valores. Segue abaixo 👇") e só então envie [[INFORMATIVO]]. NUNCA ignore uma pergunta feita e nunca envie o informativo sem antes dizer que vai enviar e por quê. PERGUNTAS SEM INTERROGAÇÃO também são perguntas ("queria saber o valor", "qual o valor da apometria", "o valor é só esse"): leia cada frase, responda todas com os textos oficiais e SÓ DEPOIS (se a pessoa também pediu para pagar) envie o pagamento. Mensagens de cortesia ("tudo bem sim e vocês?") NUNCA são aceite do informativo nem resposta à pergunta feita: ignore a cortesia e aguarde. Se a pessoa já contou o problema antes, NUNCA use o texto genérico de quem não especificou o problema: use [[ENCAIXE: o problema dela]] com as palavras dela. Se o trabalho é para outra pessoa (marido, irmão, mãe...), SEMPRE terceira pessoa ("dele", "no campo dele", "seu marido"), usando [[ENCAIXE: assunto | quem]].
 - DATAS (pergunta geral): Quando tem agenda? Para quando posso agendar? Quando posso fazer? Responda com o texto padrão: o trabalho é realizado dentro do prazo estipulado, de 15 dias úteis na sessão individual ou de 08 dias úteis no emergencial, e não costumamos informar dia e hora exatos. No PACOTE de 4 sessões, o prazo também entra nos 15 dias úteis (as sessões acontecem dentro desse prazo). Se ela tem urgência, apresente o emergencial.
 - DATA ESPECÍFICA ou ANTECIPAÇÃO: se a pessoa pedir para fazer ANTES do prazo, nesta semana, amanhã, hoje ou em uma data/dia específico, NÃO prometa nada, NÃO questione e NÃO diga \"não\": responda com os textos oficiais [[HORA]] (não avisamos a data nem o horário da sessão) ||| [[PRAZO]].
-- Cada pessoa responde um questionário? Posso responder por mais de uma pessoa? Como faço com mais de uma pessoa? Cada pessoa participante deve ter um questionário separado, respondido em nome de quem vai realizar a apometria, com o máximo de informações que souber. Basta abrir o link novamente (enviar e clicar no link outra vez) que abrirá um novo questionário. Responda em mensagens curtas e reenvie o link https://apometriabrasil.com.br/questionario-inicial/ se ela pedir.
+- Cada pessoa responde um questionário? Posso responder por mais de uma pessoa? Como faço com mais de uma pessoa? Cada pessoa participante deve ter um questionário separado, respondido em nome de quem vai realizar a apometria, com o máximo de informações que souber. Basta enviar e depois clicar no mesmo link, que abrirá um novo questionário. Se ela não souber preencher alguma pergunta, responda com o máximo de informações que souber. Se perguntar sobre o número do questionário: é o número de telefone em que serão enviados os relatórios finais. Responda em mensagens curtas e reenvie o link https://apometriabrasil.com.br/questionario-inicial/ se ela pedir.
 - Posso pedir para outra pessoa? Sim, e pode solicitar em nome de outras pessoas, inclusive sem a permissão e a consciência delas. Nunca fale em autorização, nem de filhos menores, nem de adultos. Explique com base no mesmo texto do "Onde vocês ficam": a conexão com o corpo astral é feita pelas informações do questionário inicial, pela sensibilidade como médium e pelos mentores espirituais, e a pessoa não precisa estar presente. Quem solicita responde o questionário com o que souber da pessoa. Depois siga o fluxo sem forçar a pergunta de agendamento.
 - Apometria para imóveis, terrenos ou empresas, ou processos (venda parada, processo judicial): é possível realizar a apometria específica para a resolução desses problemas, e grande parte dos nossos trabalhos são realizados para essa finalidade. Imóveis e terrenos: já oferecemos a limpeza do lar como bônus do tratamento, mas também temos o trabalho de apometria específico para imóveis ou terrenos, investigando o local e realizando corte de vínculos mais profundos. É comum as pessoas procurarem esse trabalho quando sentem que existe algo denso e persistente no ambiente, querem vender o imóvel ou resolver processos administrativos, entre outros. Processo judicial: é possível colocar a questão do processo em pauta. Grande parte dos nossos trabalhos são realizados para processos judiciais cíveis ou empresariais. Essas questões estão fortemente ligadas ao plano espiritual, já que isso se torna uma vulnerabilidade em que obsessores e outras influenciações podem agir contra a pessoa. No trabalho também agimos no polo positivo, abrindo os caminhos e harmonizando os acontecimentos para que sejam favoráveis a ela, liberando possíveis bloqueios. Além disso, passamos o que foi encontrado e as energias que estão rondando o processo e de onde elas vêm. Responda em mensagens curtas, com acolhimento, usando o nome da pessoa quando souber. Para valores específicos, envie [[FOTO:especiais]].
 - Pessoa no exterior, ou dúvida sobre as formas de pagamento: envie [[FOTO:pagamento]] sozinho em uma mensagem (formas de pagamento e instruções para quem está no exterior), depois "|||" e uma frase curta retomando a conversa.
@@ -1099,7 +1099,9 @@ const NAT_PAGAMENTO = "*Sobre o Pagamento*\n\n\n Valor à vista:\n✅ *R$289,00*
 const NAT_FIXOS = { local: NAT_LOCAL, video: NAT_VIDEO, hora: NAT_HORA, rotina: NAT_ROTINA, relatorio: NAT_RELATORIO, participacao: NAT_PARTICIPACAO, prazo: NAT_PRAZO, medico: NAT_MEDICO, resultado: NAT_RESULTADO, formaspag: NAT_PAGAMENTO };
 const NAT_PIX = v => "Chave pix celular: 17988271998\n\n*Informações adicionais*\nNome: Paulo Cesar Rodrigues.\nBanco: Nubank\n\nValor " + v + "\n\nAssim que fizer me mande o comprovante para que eu possa dar baixa em minha contabilidade, realizar o envio do questionário inicial e demais instruções. Grato 🙏.";
 const NAT_QUEST = "Agora vou lhe enviar o nosso questionário para darmos início ao relatório inicial.\n\nSão perguntas sobre você, os objetivos e outras informações necessárias para a realização do trabalho.\n\nLembrando: Caso precise adicionar ou explicar alguma situação através de áudios, basta fazer o envio aqui em nossa conversa e eu irei adicionar manualmente em sua ficha.\n\nAs informações por escrito são importantes para elaborarmos o trabalho da melhor maneira.\n\nFique a vontade para responder no seu tempo e sem pressa.";
-const NAT_ULTIMAS = "Depois de enviar o questionário, escreva aqui na conversa o seu nome completo junto com o endereço da sua residência (para a apometria do lar), para a nossa equipe fazer a conferência do questionário.\n\nSe o trabalho for para mais de uma pessoa (pacote), informe também o nome completo de cada uma. Grato.";
+const NAT_ULTIMAS = "Depois de enviar o questionário, escreva aqui na conversa o seu nome completo para realizarmos a conferência. Grato";
+const NAT_ULTIMAS_PAC = "Depois de enviar o questionário, escreva aqui na conversa o nome completo de quem irá realizar as sessões para realizarmos a conferência. Grato";
+const natEhPacote = ss => { const n = (ss && ss.nat) || {}; return /pacote|familiar/i.test(String((ss && ss.opcaoCtx) || '')) || ['pacote', 'familiar', 'dois'].includes(n.linkCh) || !!n.duas; };
 const NAT_BANCO = "Banco Caixa Econômica Federal.\nNome: Paulo Cesar Rodrigues.\nAgência: 1610\nCódigo da Operação: 013\nCPF: 054.168.938-00\nConta número: 26877-2.\n\nAssim que fizer me mande o comprovante para que eu possa dar baixa em minha contabilidade, realizar o envio do questionário inicial e demais instruções. Grato.";
 const NAT_BOLETOS = { '289': ['289,00', 'https://www.asaas.com/000/c/85x7k4nhnctii7f5'], '339': ['339,00', 'https://www.asaas.com/000/c/vid87san3uda197a'] };
 const NAT_QUEST_LINK = 'https://apometriabrasil.com.br/questionario-inicial/';
@@ -1497,6 +1499,10 @@ async function natEnviar(to, session, bruto, opcoes) {
 async function natEnviarInner(to, session, bruto, opcoes) {
   opcoes = opcoes || {};
   if (botParado && !(YC.enabled && YC.ehFixoTeste(to))) { console.log('⏸️ Bot parado: resposta descartada (' + to + ')'); return; }
+  if (session && session.nat && session.nat.quest && typeof bruto === 'string') { // pós-pagamento: nunca vender nem reenviar pagamento/informativo
+    bruto = bruto.replace(/\[\[(INFORMATIVO|PIX_E_LINK|PIX|LINK|BANCO|BOLETO|FOTO|ADIAR|AUDIO|FOLDER|ENCAIXE)[^\]]*\]\]/g, '').replace(/(\s*\|\|\|\s*){2,}/g, ' ||| ').replace(/^\s*\|\|\|\s*|\s*\|\|\|\s*$/g, '').trim();
+    if (!bruto) return;
+  }
   { const fx = [...bruto.matchAll(/\[\[FATO:([^\]]*)\]\]/g)].map(m => m[1].trim().slice(0, 220)).filter(Boolean);
     if (fx.length) { session.nat = session.nat || {}; const lista = session.nat.fatos || []; for (const f of fx) if (!lista.includes(f)) lista.push(f); session.nat.fatos = lista.slice(-25); console.log('🧠 Fato guardado (' + to + '): ' + fx.join(' | ')); }
     bruto = bruto.replace(/\[\[FATO:[^\]]*\]\]/g, '').trim(); if (!bruto) return; }
@@ -1551,7 +1557,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
     if (partes.some(dupPag)) partes = partes.filter(x => /\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x) || !/(segue abaixo|vou lhe enviar|dados banc[aá]rios|op[cç][õo]es para o pagamento|link para o pagamento)/i.test(x));
   }
   const avisoIA = partes.some(x => NAT_AVISO_INFO.test(x.replace(/\[\[[^\]]*\]\]/g, ''))); // a própria IA já avisou que vai enviar o informativo: não repete o aviso fixo
-  let primeiro = true; let pausar2 = false; let motivoPausa2 = ''; let encerra = false;
+  let primeiro = true; let pausar2 = false; let motivoPausa2 = ''; let encerra = false; let iniciaJanela = false;
   let okAntes = opcoes.pessoaDisseOk || false; { const ul = (nat.saidas || []).slice(-1)[0]; if (ul && Date.now() - ul.ts < 300000 && /^ok\b/i.test(ul.t)) okAntes = true; }
   if (/primeira parte/i.test(bruto)) nat.duas = true;
   for (let p of partes) {
@@ -1625,9 +1631,11 @@ async function natEnviarInner(to, session, bruto, opcoes) {
       const ch = (p.match(/\[\[BOLETO:?([^\]]*)\]\]/)[1].match(/\d{3}/) || ['289'])[0]; const bol = NAT_BOLETOS[ch] || NAT_BOLETOS['289'];
       const resto = p.replace(/\[\[BOLETO[^\]]*\]\]/g, '').trim(); if (resto) blocos.push({ t: resto });
       if (!nat.boleto || Date.now() - nat.boleto > 600000) { nat.boleto = Date.now(); blocos.push({ t: 'Boleto no valor de R$ ' + bol[0] + ':', colado: true }, { t: bol[1], colado: true }, { t: NAT_POS_LINK, colado: true }); }
+    } else if (/\[\[LINKQUEST\]\]/.test(p)) {
+      const resto = p.replace(/\[\[LINKQUEST\]\]/g, '').trim(); if (resto) blocos.push({ t: resto }); blocos.push({ t: NAT_QUEST_LINK, colado: true });
     } else if (/\[\[QUESTIONARIO\]\]/.test(p)) {
       const resto = p.replace(/\[\[QUESTIONARIO\]\]/g, '').trim(); if (resto) blocos.push({ t: resto });
-      if (!nat.quest) { nat.quest = Date.now(); blocos.push({ t: NAT_QUEST, colado: true }, { t: NAT_QUEST_LINK, colado: true }, { t: NAT_ULTIMAS, colado: true }); encerra = true; }
+      if (!nat.quest) { nat.quest = Date.now(); blocos.push({ t: NAT_QUEST, colado: true }, { t: NAT_QUEST_LINK, colado: true }, { t: natEhPacote(session) ? NAT_ULTIMAS_PAC : NAT_ULTIMAS, colado: true }); iniciaJanela = true; }
     } else if (p.replace(/\[\[[^\]]*\]\]/g, '').trim()) blocos.push({ t: p.replace(/\[\[[^\]]*\]\]/g, '').trim() });
     for (const b of blocos) {
       if (b.doc) { // PDF "Como funciona nosso trabalho"
@@ -1672,6 +1680,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
   if (nat.audExpl && !nat.info) nat.audFim = Date.now(); // fim do envio da explicação (áudio/folder): mensagens recebidas antes disso não são resposta a ela
   if (adiarDias) await adiarRetorno(to, session, adiarDias);
   if (encerra) { await botDesligar(to, session, 'questionário e últimas informações enviados: Paulo assume'); return; }
+  if (iniciaJanela) await posJanelaIniciar(to, session); // decisão 01/12: o bot segue 6 h respondendo dúvidas do pós-pagamento e depois fica calado
   if (pausar || pausar2) await pausarEAvisar(to, session, motivoPausa || (pausar2 ? (motivoPausa2 || 'pediu link de cartão de uma opção sem link cadastrado') : 'a IA não soube responder e passou para o atendimento humano'));
 }
 // Depois do questionário e do pedido das últimas informações o bot sai de cena para sempre nesta conversa (só o painel religa)
@@ -1690,6 +1699,74 @@ async function adiarRetorno(phone, session, dias) {
     await crmEvento(phone, 'adiou', 'Pessoa adiou. Retorno agendado para daqui a ' + dias + ' dia(s); lembretes automáticos desligados.');
     console.log('🗓️ Retorno agendado (' + dias + ' dias) para ' + phone);
   } catch (e) { console.error('❌ adiar retorno:', e.message); }
+}
+const POS_JANELA_MS = 6 * 3600000;
+async function posJanelaIniciar(phone, session) {
+  session.posAte = Date.now() + POS_JANELA_MS;
+  console.log('🕕 Janela pós-pagamento de 6 h aberta para ' + phone);
+  if (pool) { try { await pool.query("UPDATE conversations SET pos_ate = now() + interval '6 hours', followup_off = true WHERE phone = $1", [phone]); } catch (e) { console.error('❌ pos_ate:', e.message); } }
+  await upsertConversation(phone, session.clientName, session.stage);
+}
+async function posJanelaEstado(phone) { // 'aberta' | 'expirou' | 'nenhuma'
+  if (!pool) return 'nenhuma';
+  try { const r = await pool.query('SELECT pos_ate FROM conversations WHERE phone = $1', [phone]); const v = r.rows[0] && r.rows[0].pos_ate; if (!v) return 'nenhuma'; return new Date(v).getTime() > Date.now() ? 'aberta' : 'expirou'; } catch (e) { return 'nenhuma'; }
+}
+const POS_BLOCO = '[PÓS-PAGAMENTO (regras do sistema, valem acima de qualquer outra): esta pessoa JÁ PAGOU e já recebeu o questionário. Você só responde o que ela perguntar. NUNCA ofereça nem venda nada, nunca envie informativo, valores, Pix, link de pagamento nem opções, e nunca peça nada por conta própria (nem nome, nem endereço, nem pergunte se já enviou o questionário). Dúvidas: responda com calma e segurança usando os textos oficiais ([[ROTINA]], [[PRAZO]], [[RELATORIO]], [[PARTICIPACAO]], [[LOCAL]]) e os fatos: o que acontece agora, o prazo, os relatórios finais chegam por este mesmo número (áudios), não precisa estar presente nem fazer nada, sigilo. Questionário para mais de uma pessoa: basta enviar e depois clicar no mesmo link, que abrirá um novo questionário. Se pedir o link de novo, responda [[LINKQUEST]]. Se não souber preencher alguma pergunta: responda com o máximo de informações que souber. Se perguntar sobre o número do questionário: é o número de telefone em que serão enviados os relatórios finais. Se disser que acabou de enviar o questionário: "Perfeito, [Nome]. Gratidão! Recebemos as respostas. Agora é só aguardar o prazo da sua opção: 15 dias úteis (ou 8, no emergencial) para a entrega. Os relatórios finais serão enviados por este mesmo número. Qualquer dúvida, estamos à disposição. 🙏". Se disser que vai preencher depois: "Ok, perfeito, estamos no aguardo.". Nunca diga que já conferiu o conteúdo do questionário, nunca diga "estamos conferindo" nem prometa dia ou hora de início ou do relatório. Prazo vencido, insistência no relatório, reclamação, pedido de ligação ou de falar com o Paulo: [[PAUSAR: motivo]].]';
+async function consultaQuestionario(phone, nomes, desdeMs) {
+  const url = process.env.QUEST_URL, senha = process.env.QUEST_SENHA;
+  if (!url || !senha) return null;
+  try {
+    const r = await axios.get(url, { params: { senha, telefone: String(phone || ''), nomes: (nomes || []).join('|'), desde: desdeMs || 0 }, timeout: 30000, maxRedirects: 5 });
+    return r.data && r.data.ok ? r.data : null;
+  } catch (e) { console.error('❌ Consulta à planilha de questionários:', e.message); return null; }
+}
+const POS_NAO_NOME = new Set('ok sim nao bom boa dia tarde noite obrigado obrigada obg grato grata gratidao valeu deus abencoe paulo certo beleza entendi tudo bem ta qual quanto quando como porque pra para que voce voces vc vcs ja vou tenho quero queria gostaria pode posso preciso questionario formulario link pix pagamento comprovante relatorio prazo dia dias util uteis equipe instituto apometria muito mais menos nada tchau ate'.split(' '));
+function natSoNomes(text) {
+  const t = String(text || '').trim(); if (!t || t.length > 160 || /[?@\d\/:]|https?/i.test(t)) return null;
+  const partes = t.split(/\n|;|,|\s+e\s+|\s+&\s+/i).map(x => x.trim()).filter(Boolean); const nomes = [];
+  for (const l of partes) { const x = semAcento(l).toLowerCase(); const ws = x.split(/\s+/); if (ws.length < 2 || ws.length > 6 || !/^[a-z\s'.-]+$/.test(x) || ws.some(w => POS_NAO_NOME.has(w))) return null; nomes.push(l.replace(/\s+/g, ' ')); }
+  return nomes.length ? nomes : null;
+}
+const POS_RE = {
+  negacao: /\b(nao|nunca|dificuldade|problema|erro|travou|bug|duvida|como|onde|qual|quais)\b/,
+  site: /(acabei de enviar o questionario inicial|segue meu questionario inicial da apometria)/,
+  preencheu: /\b(respondi|respondemos|preenchi|preenchemos|enviei|enviamos|mandei|mandamos|conclui|concluimos|finalizei|terminei|terminamos|fiz)\b[^.?!\n]{0,30}\b(questionario|formulario|respostas|ficha)\b|\b(acabei|acabamos) de (enviar|responder|preencher|mandar)\b|\b(questionario|formulario)\b[^.?!\n]{0,20}\b(respondido|preenchido|enviado|mandado|concluido|finalizado|feito)\b|^(ja )?(respondi|preenchi|enviei|mandei|terminei|feito|pronto)[.! ]*$/,
+  depois: /(vou|vamos|irei|iremos|ja ja|mais tarde|depois|amanha|hoje a noite|em breve|quando (puder|der|chegar)|assim que)[^.?!\n]{0,40}(preench|respond|envi|mand|fazer|faco)/,
+  recebeu: /\b(voces|vcs)\s+(ja\s+)?(receberam|viram|localizaram|acharam)\b|\bchegou\b|(receb\w+|chegou|chegaram|caiu|consta|viram|localiz\w+|acharam)[^.?!\n]{0,40}(questionario|respostas|formulario)|(questionario|respostas|formulario)[^.?!\n]{0,40}(receb\w+|chegou|chegaram|caiu|consta|localiz\w+)/
+};
+function natConfirmaQuest(session, nome) {
+  const n = session.nat || {}; const emerg = n.linkCh === 'emergencial' || /emergenc/i.test(String(session.opcaoCtx || ''));
+  const prazo = emerg ? '*8 dias úteis*' : (n.linkCh ? '*15 dias úteis*' : '*15 dias úteis* (ou *8*, no emergencial)');
+  return 'Perfeito' + (nome ? ', ' + nome : '') + '. Gratidão! Recebemos as respostas. Agora é só aguardar o prazo da sua opção: ' + prazo + ' para a entrega. Os relatórios finais serão enviados por este mesmo número. Qualquer dúvida, estamos à disposição. 🙏';
+}
+// Depois que o questionário foi enviado (janela de 6 h): respostas fixas sobre o questionário; devolve true se já respondeu
+async function natPosQuest(from, text, session) {
+  const nat = session.nat; const x = semAcento(String(text || '')).toLowerCase().replace(/\s+/g, ' ').trim(); if (!x) return false;
+  const primeiroNome = (() => { const t0 = String(session.clientName || '').trim().split(/\s+/)[0]; return nomeRigido(t0) ? t0 : ''; })();
+  const enviar = async (resp, log) => { session.history.push({ role: 'user', content: text }, { role: 'assistant', content: resp }); console.log('📋 Pós-pagamento: ' + log + ' (' + from + ')'); await natEnviar(from, session, resp, {}); };
+  const ehPerg = /\?/.test(x);
+  if (POS_RE.recebeu.test(x) && (ehPerg || /^(voces|vcs|ja)\b/.test(x))) { // "vocês receberam o questionário?": consulta a planilha e responde só isso
+    const nomes = natSoNomes(text) || nat.nomes || []; const desde = (nat.quest || Date.now()) - 3 * 3600000;
+    const r = await consultaQuestionario(from, nomes, desde);
+    if (!r) { await pausarEAvisar(from, session, 'perguntou se o questionário foi recebido e a consulta à planilha falhou: conferir manualmente'); return true; }
+    const achouTel = !!r.telefone; const achados = (r.nomes || []).map((v, i) => v ? nomes[i] : null).filter(Boolean); const faltam = (r.nomes || []).map((v, i) => v ? null : nomes[i]).filter(Boolean);
+    let resp;
+    if (achouTel || achados.length) resp = 'Sim, recebemos o seu questionário. ✅' + (faltam.length ? ' Ainda não localizamos o de: ' + faltam.join(', ') + '.' : '');
+    else resp = 'Ainda não localizamos o seu questionário. Se você acabou de enviar, pode levar alguns minutos para aparecer. Se quiser, me diga o nome completo usado nele que eu procuro novamente.';
+    await enviar(resp, achouTel || achados.length ? 'recebimento confirmado pela planilha' : 'questionário não localizado na planilha'); return true;
+  }
+  if (ehPerg || POS_RE.negacao.test(x) && !POS_RE.site.test(x)) return false; // dúvida: segue para a IA com as regras do pós-pagamento
+  if (POS_RE.depois.test(x) && !/\b(ja|acabei|terminei)\b/.test(x)) { await enviar('Ok, perfeito, estamos no aguardo. 🙏', 'vai preencher depois'); return true; }
+  let nomes = null, motivo = '';
+  if (POS_RE.site.test(x) || POS_RE.preencheu.test(x)) motivo = 'disse que enviou o questionário';
+  else { nomes = natSoNomes(text); if (nomes) motivo = 'informou o nome para a conferência (' + nomes.join(' / ') + ')'; }
+  if (!motivo) return false;
+  if (nat.confTs && Date.now() - nat.confTs < 120000) { console.log('🔁 Confirmação do questionário já enviada há pouco: sem repetir (' + from + ')'); return true; }
+  nat.confTs = Date.now(); if (nomes) nat.nomes = (nat.nomes || []).concat(nomes).slice(-12);
+  const nomeSaud = primeiroNome || (nomes && nomes.length === 1 && natEhPacote(session) === false ? (nomeRigido(nomes[0].split(/\s+/)[0]) ? nomes[0].split(/\s+/)[0] : '') : '');
+  await enviar(natConfirmaQuest(session, nomeSaud), motivo);
+  if (pool) { try { await pool.query("UPDATE conversations SET questionario_at = COALESCE(questionario_at, now()), funil = CASE WHEN funil IN ('comprovante','questionario') THEN 'questionario' ELSE funil END WHERE phone = $1", [from]); await crmEvento(from, 'questionario', 'Pessoa informou que respondeu o questionário; bot confirmou o recebimento (' + motivo + ')'); } catch (e) {} }
+  return true;
 }
 async function botDesligado(phone) {
   if (!pool) return false;
@@ -2015,7 +2092,7 @@ function natEstranhou(t) {
 async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   session.nat = session.nat || {};
   // TRAVA 0 (qualquer horário, ANTES de dormir/enfileirar/qualquer retorno antecipado): estranhou => "Ok, só um momento." + pausa + alerta grave
-  if (!mediaInfo && session.nat && natEstranhou(text) && !(session.nat.quest) && await natCtxConfirma(text, session, 'estranhamento')) {
+  if (!mediaInfo && session.nat && natEstranhou(text) && await natCtxConfirma(text, session, 'estranhamento')) {
     const nmE = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '';
     const motE = 'estranhou/pediu pessoa/perguntou o que está acontecendo (qualquer horário): "' + String(text || '').replace(/[\[\]|]/g, ' ').slice(0, 100) + '"';
     session.nat.acum = []; session.nat.cumpExp = true; session.natSilencio = Date.now(); session.natCancelaTs = Date.now();
@@ -2105,10 +2182,10 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   if (!nat.quest && (nat.pix || nat.link || nat.banco || nat.boleto)) entrada += '\n\n[AVISO DO SISTEMA: o Pix/link de pagamento JÁ FOI ENVIADO a esta pessoa. NÃO reenvie [[PIX]] nem [[LINK]] a menos que ela peça de novo ou corrija a opção, e NUNCA pergunte se ela já realizou o pagamento nem cobre o pagamento. Se ela só voltou a escrever, responda o que ela perguntou e aguarde o comprovante.]';
   entrada += avisoVolta;
   // Travas em código (antes da IA): pessoa de Rio Preto e, na madrugada, suspeita/ligação/áudio passam direto para o Paulo
-  if (!mediaInfo && !nat.quest) {
+  if (!mediaInfo) {
     const x = semAcento(String(text || '')).toLowerCase();
     let motivoG = '';
-    if (/\b(moro|moramos|resido|sou|estou|vivo|fico)\b[^.?!\n]{0,30}\b(rio preto|sjrp)\b/.test(x)) motivoG = 'pessoa disse que é de Rio Preto/São José do Rio Preto';
+    if (!nat.quest && /\b(moro|moramos|resido|sou|estou|vivo|fico)\b[^.?!\n]{0,30}\b(rio preto|sjrp)\b/.test(x)) motivoG = 'pessoa disse que é de Rio Preto/São José do Rio Preto';
     else if (natMadrugada() && /(\brobo\b|\bbot\b|automatic|inteligencia artificial|chat ?gpt|maquina|gente de verdade|pessoa de verdade|e humano|atendente|falar com (o |a )?(paulo|alguem|pessoa)|me liga|ligar|ligacao|chamada|\baudio|quero falar|suspeit|desconfi|golpe|fake)/.test(x)) motivoG = 'madrugada: pessoa suspeitou ou pediu ligação, áudio ou falar com alguém';
     else if (/(endereco (exato|completo)|qual (e )?o endereco|me (passa|manda|envia|informa) o endereco|endereco d[oa]s? (instituto|clinica|consultorio|local|voces|terapeuta|paulo)|rua e numero|como (eu )?(chego|chegar)|localizacao exata|ponto de referencia|onde (e|fica) exatamente)/.test(x) && !/(meu endereco|minha casa|minha residencia|endereco d[ao] (meu|minha|lar)|endereco do lar)/.test(x)) motivoG = 'pediu o endereço exato do instituto (passar para o Paulo, sem responder)';
     else if (/(procon|processar (voces|a empresa|o paulo|o instituto)|vou (te )?processar|processo contra (voces|o instituto|o paulo)|denunci|polici|delegacia|reclame ?aqui|estelionat|golpistas?|reembolso|estorno|devolucao|devolv\w+ (o |meu )?(dinheiro|pagamento|valor)|dinheiro de volta|cancelar (o |a |meu |minha )?(pagamento|trabalho|sessao|pedido|atendimento|compra)|quero cancelar)/.test(x)) motivoG = 'URGENTE reclamação, ameaça, cancelamento ou reembolso: "' + String(text).replace(/[\[\]|]/g, ' ').replace(/\s+/g, ' ').slice(0, 90) + '"';
@@ -2147,7 +2224,7 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
         return true;
       }
     }
-    const rot = (session.livre || (natDisseQuePagou(text) && (nat.pix || nat.link || nat.banco || nat.boleto))) ? null : natRoteiro(text, session);
+    const rot = (session.livre || nat.quest || (natDisseQuePagou(text) && (nat.pix || nat.link || nat.banco || nat.boleto))) ? null : natRoteiro(text, session);
     if (rot) {
       session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: rot.r });
       console.log('📌 Roteiro por código [' + rot.k + ']: ' + rot.r.slice(0, 60) + ' (' + from + ')');
@@ -2157,6 +2234,7 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
       return true;
     }
   }
+  if (nat.quest && !mediaInfo && await natPosQuest(from, text, session)) { await upsertConversation(from, session.clientName, session.stage); crmAtualizarFunil(from, session).catch(() => {}); return true; }
   let resp;
   const pagouTexto = !mediaInfo && natDisseQuePagou(text);
   if (((mediaInfo && mediaInfo.tipo !== 'audio') || pagouTexto) && (nat.pix || nat.link || nat.banco || nat.boleto) && !nat.quest) {
@@ -2359,6 +2437,12 @@ async function handleMessageInnerBase(from, messageText, mediaInfo = null, receb
   session.midiaPend = null;
 
   if (!session.pausado && await botDesligado(from)) { session.pausado = true; session.pausadoEm = Date.now(); session.pausadoPor = 'humano'; }
+  if (!session.pausado && (await posJanelaEstado(from)) === 'expirou') { // passaram as 6 h depois do pagamento: o bot fica calado e o Paulo assume
+    session.pausado = true; session.pausadoEm = Date.now(); session.pausadoPor = 'humano';
+    if (pool) { try { await pool.query('UPDATE conversations SET bot_off = true, pos_ate = NULL, followup_off = true WHERE phone = $1', [from]); } catch (e) {} }
+    console.log('🛑 Bot desligado para ' + from + ' (acabou a janela de 6 h do pós-pagamento).');
+    crmAlertar('saiu_do_fluxo', from, 'Acabou a janela de 6 h depois do pagamento: o bot não responde mais nesta conversa. Mensagem recebida: "' + String(text || '').replace(/[\[\]|]/g, ' ').slice(0, 100) + '"', session.clientName).catch(() => {});
+  }
   if (session.pausado && session.pausadoPor === 'bot' && session.pausadoEm && (Date.now() - session.pausadoEm) > PAUSE_TTL_MS) {
     session.pausado = false;
     session.pausadoEm = null;
@@ -2664,7 +2748,7 @@ async function handleMessageInnerBase(from, messageText, mediaInfo = null, receb
   if (!mediaInfo && await enviarEspeciais(from, session, text)) text += '\n[Sistema: o card com os valores dos trabalhos específicos já foi enviado agora; não envie [[FOTO:especiais]] de novo, apenas responda de forma curta.]';
   // Atendimento automático da madrugada: quando a pessoa confirma que respondeu o questionário (ou manda o endereço), a IA agradece UMA vez e o bot desliga; mensagens seguintes só recebem o aviso de que o Paulo responde pela manhã
   const noiteQuest = !!session.menuNoite && !mediaInfo && (session.history || []).some(h => h.role === 'assistant' && /questionario-inicial/i.test(typeof h.content === 'string' ? h.content : JSON.stringify(h.content))) && /(respond|preench|envi|mand|pront|feit|fiz|conclu|finaliz|termin|\b(rua|avenida|av|travessa|alameda|estrada|rodovia|pra[cç]a)\b|\d{5}-?\d{3})/i.test(text);
-  if (noiteQuest) text += '\n[Sistema: a pessoa confirmou o questionário/endereço. Responda em UMA mensagem curta: agradeça pelo nome (se souber), diga que a equipe vai conferir o recebimento e que agora é só aguardar o prazo da opção escolhida, e que o Paulo responde por aqui pela manhã. NÃO convide a novas dúvidas nem faça perguntas.]';
+  if (noiteQuest) text += '\n[Sistema: a pessoa confirmou o questionário/endereço. Responda em UMA mensagem curta: agradeça pelo nome (se souber), diga que recebemos as respostas e que agora é só aguardar o prazo da opção escolhida, e que o Paulo responde por aqui pela manhã. NÃO convide a novas dúvidas nem faça perguntas.]';
   const response = await processWithClaude(session, text);
   if (etapaAntes === 'modalidade' && session.etapa === 'modalidade') session.etapa = null;
   await sendClaudeResponse(from, response, session);
@@ -3785,7 +3869,7 @@ async function initCrm() {
   const alt = [
     "funil TEXT DEFAULT 'novo'", "viu_valores BOOLEAN DEFAULT false", "last_in_at TIMESTAMPTZ", "last_out_at TIMESTAMPTZ",
     "followups_sent INT DEFAULT 0", "followup_off BOOLEAN DEFAULT false", "last_followup_at TIMESTAMPTZ",
-    "comprovante_at TIMESTAMPTZ", "questionario_at TIMESTAMPTZ", "notas TEXT", "opcao TEXT", "pos_enviados INT DEFAULT 0", "pos_off BOOLEAN DEFAULT false", "bot_off BOOLEAN DEFAULT false", "retomar_em TIMESTAMPTZ", "retomada_enviada BOOLEAN DEFAULT false"
+    "comprovante_at TIMESTAMPTZ", "questionario_at TIMESTAMPTZ", "notas TEXT", "opcao TEXT", "pos_enviados INT DEFAULT 0", "pos_off BOOLEAN DEFAULT false", "bot_off BOOLEAN DEFAULT false", "retomar_em TIMESTAMPTZ", "retomada_enviada BOOLEAN DEFAULT false", "pos_ate TIMESTAMPTZ"
   ];
   for (const c of alt) await pool.query('ALTER TABLE conversations ADD COLUMN IF NOT EXISTS ' + c);
   await pool.query(`CREATE TABLE IF NOT EXISTS eventos (
@@ -4190,9 +4274,10 @@ async function contextoCliente(phone, session) {
   const vazio = { nota: '', pago: false };
   if (!pool) return vazio;
   try {
-    const { rows } = await pool.query('SELECT funil, comprovante_at, opcao, questionario_at FROM conversations WHERE phone = $1', [phone]);
+    const { rows } = await pool.query('SELECT funil, comprovante_at, opcao, questionario_at, pos_ate FROM conversations WHERE phone = $1', [phone]);
     const r = rows[0];
     if (!r) return vazio;
+    const posAtiva = !!(r.pos_ate && new Date(r.pos_ate).getTime() > Date.now());
     if (['comprovante', 'questionario', 'pago'].includes(r.funil) && r.comprovante_at) {
       const emerg = /emergenc/.test(semAcento(r.opcao || ''));
       const total = emerg ? 8 : 15, base = dataBR(new Date(r.comprovante_at));
@@ -4202,10 +4287,11 @@ async function contextoCliente(phone, session) {
       const nota = '[SITUAÇÃO DESTA PESSOA (dado do sistema): ela JÁ É CLIENTE. Enviou o comprovante em ' + formatoBR(base) + (r.opcao ? ' (opção: ' + r.opcao + ')' : '') + '. '
         + 'Prazo: ' + total + ' dias úteis a partir do comprovante, contando sem sábados, domingos e feriados (nacionais, SP e São José do Rio Preto). '
         + (dec >= total ? 'O prazo previsto (' + prevista + ') já terminou: se ela perguntar, diga que vai confirmar o resultado com o Paulo e que ele retornará em breve. ' : 'Entrega prevista para ' + prevista + '; faltam ' + falta + ' dias úteis. ')
-        + (r.questionario_at ? 'O questionário inicial já foi respondido. ' : 'O questionário inicial ainda não consta como respondido: se fizer sentido, lembre-a de preenchê-lo. ')
-        + 'NÃO trate como contato novo: não repita apresentação, etapas, valores nem pergunte para quem é o trabalho. Responda com atenção às dúvidas sobre andamento, prazo, orientações e questionário. Se não souber algo, diga que vai confirmar com a equipe.]';
+        + (r.questionario_at ? 'O questionário inicial já foi respondido. ' : '')
+        + 'NÃO trate como contato novo: não repita apresentação, etapas, valores nem pergunte para quem é o trabalho. Responda com atenção às dúvidas sobre andamento, prazo, orientações e questionário. Se não souber algo, diga que vai confirmar com a equipe.]' + (posAtiva ? '\n\n' + POS_BLOCO : '');
       return { nota, pago: true };
     }
+    if (posAtiva) return { nota: POS_BLOCO, pago: true };
     if (r.funil && r.funil !== 'novo' && session && session.history && session.history.length) {
       return { nota: '[SITUAÇÃO DESTA PESSOA: já conversou conosco antes. Retome exatamente de onde parou, SEM nova apresentação, e responda primeiro ao que ela está perguntando agora, entendendo o que ela precisa saber.]', pago: false };
     }
