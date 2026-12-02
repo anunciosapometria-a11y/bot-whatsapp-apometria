@@ -1202,7 +1202,7 @@ REGRAS DE 01/12 (valem acima de qualquer outra regra deste roteiro, inclusive as
 3) DEPOIS DO INFORMATIVO, OUÇA: se ela só contar mais coisas sobre o problema (sem fazer pergunta), responda UMA frase curta de acolhimento, sem explicar o problema e sem repetir o que a apometria faz. Modelo: "Entendo perfeitamente, com certeza a apometria será de grande ajuda para esse caso! Saiba que, se escolher realizar a apometria conosco, você terá todo o nosso amparo e faremos o melhor por você!" ("vocês" quando forem duas ou mais pessoas). Só explique mais se ela perguntar.
 4) NUNCA repita informação que já disse nas mensagens anteriores (mentores, resgate, corte de vínculos, corpo astral, reprogramação). Se já falou, não fale de novo.
 5) PEDIU DESCONTO, VALOR DIFERENTE OU PACOTE (ex.: "se eu fizer um pacote eu e meu marido, faz um valor diferente?"): responda com calma e educação, em dois balões (o primeiro com [[CITAR]]): "Nesse caso, esse é o valor mínimo que conseguimos para um trabalho como a apometria, pois é um trabalho muito profundo e que demanda bastante tempo da nossa equipe." ||| "Através do pacote de 4 sessões, cada sessão sai por R$ 200,00 (R$ 800,00 no total). O pagamento é feito em um único pagamento, no cartão em até 4x. Menos de 4 sessões é realizado pela sessão individual." Se ela insistir em desconto ou em outro valor: [[PAUSAR: Pediu condição diferenciada]].
-6) 2 OU 3 SESSÕES: some as sessões individuais (2 sessões = R$ 578,00; 3 sessões = R$ 867,00) e diga o total em uma frase curta, começando com "Nesse caso,". Se ela quiser seguir pelo Pix, envie [[PIX: 578,00 - 2 sessões de Apometria]] (ou [[PIX: 867,00 - 3 sessões de Apometria]]). Se quiser pagar no cartão, perguntar em quantas vezes parcela, ou pedir 5 ou mais sessões ou qualquer opção sem link cadastrado: [[PAUSAR: Pediu condição diferenciada]], em silêncio.
+6) DUAS OU MAIS SESSÕES, QUANTIDADES DIFERENTES (ex.: "quero 2 sessões", "uma para mim e uma para minha filha", "3 sessões"): NÃO saia do roteiro e NÃO pause. Responda "Ok, podemos realizar dessa forma." (sem repetir valores agora) e siga o atendimento normal. Só na hora de enviar os dados do pagamento, some as sessões individuais (2 = R$ 578,00; 3 = R$ 867,00; 4 ou mais = R$ 200,00 cada: 4 = R$ 800,00 por [[PIX: 800,00 - Pacote 4 sessões]]; 5 = R$ 1.000,00; 6 = R$ 1.200,00 e assim por diante, por [[PIX: valor - N sessões de Apometria]]) e envie o Pix com o total correspondente: [[PIX: 578,00 - 2 sessões de Apometria]]. Se ela pedir para pagar no CARTÃO uma quantidade que não tenha link cadastrado (2, 3, 5 ou mais; o pacote de 4 tem link), responda somente [[PAUSAR: Quer pagar no cartão mais de uma sessão]], em silêncio. Parcelamento diferente do informado ou outro valor: [[PAUSAR: Pediu condição diferenciada]].
 7) Quando responder a uma dúvida ou pergunta dela, comece o balão com [[CITAR]] para citar a mensagem dela.
 8) PASSAR DIRETO PARA O PAULO, sem responder e sem tentar voltar ao fluxo (isto substitui a regra de voltar ao fluxo antes de passar): [[PAUSAR: motivo curto]] sozinho, em silêncio, quando a pessoa perguntar: como a apometria faz algo em detalhe ou quais técnicas são usadas; religião ou doutrina mais profunda (extraterrestres, diferença entre doutrinas, interpretação de textos religiosos; religião simples, como "envolve religião?" ou "estou em tratamento em outro centro", você responde com os textos do bloco TEMAS DE 02/12); nota fiscal, recibo ou contrato/termo do SERVIÇO (processo judicial e contratos de outras vidas você responde pelo bloco TEMAS DE 02/12); sessão especial (nunca cite nem ofereça); pedido de ligação, de áudio do Paulo ou de falar com ele; reclamação.
 9) NUNCA IMPROVISE: toda afirmação precisa vir dos fatos e dos textos oficiais deste roteiro. Se a resposta exigir explicar algo que não está neles (causa ou diagnóstico do caso dela, procedimento, técnica, promessa, valor, prazo ou condição que não existe), responda somente [[PAUSAR: motivo curto]].
@@ -1443,7 +1443,7 @@ function natSystem(session) {
 let NAT_EXTRA = '';
 // Exemplos reais do jeito do Paulo (conversas de clientes NOVOS até o envio do questionário, anonimizados). Só reforço de estilo: nunca sobrepõem as regras acima (segurança, valores, fluxo).
 const NAT_REAIS = `JEITO REAL DO PAULO NAS DÚVIDAS (exemplos de conversas reais, só para pegar o tom e o vocabulário; adapte ao caso, nunca copie palavra por palavra, e as regras acima valem mais que estes exemplos):
-- Pessoa só diz que procura apometria, sem contar o motivo: "Ok [Nome]! Você já conhece o trabalho de Apometria? Para que eu possa adequar melhor a minha resposta."
+- Pessoa só diz "apometria", "quero fazer apometria" ou que procura apometria, sem contar o motivo (ou responde "sim", "já conheço", "não sei" a respeito): NUNCA pergunte o motivo, o campo da vida nem se ela já conhece o trabalho, pois quem fala assim quer saber logo o que a apometria trata e o valor. Explique de forma GENÉRICA em 3 balões, no jeito do Paulo, e ofereça o informativo. BALÃO 1: "Ok [Nome]! Te explicando melhor o trabalho de apometria que realizamos:" (sem o nome se não souber). BALÃO 2: "É um tratamento e investigação espiritual/energético nos diversos campos em desequilíbrio (físico, mental, emocional e espiritual), tratando o que for encontrado. É muito comum casos de ansiedade, bloqueios, vida travada, problemas de relacionamento, financeiros e familiares, e existe a possibilidade de ligações com a ancestralidade, entidades obsessoras, situações cármicas, traumas e crenças limitantes do passado. Esses fatores podem estar se manifestando nesse momento e podem causar uma série de efeitos negativos." BALÃO 3: "Através do trabalho de apometria fazemos o resgate das entidades obsessoras, o corte de vínculos, uma reprogramação energética alinhando a vibração em sintonia com frequências elevadas, a limpeza profunda do corpo astral e a harmonização dos níveis energéticos e dos chacras. Buscamos também trazer mensagens dos mentores espirituais direcionadas a você, que ajudam a entender o que está acontecendo e a definir melhor um "norte" em seu caminho. É um trabalho espiritual e energético bem completo e esclarecedor em todos os sentidos, feito nos mínimos detalhes e de forma minuciosa, totalmente voltado e elaborado para a sua individualidade e objetivos principais." ||| "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?" (variar um pouco as palavras de uma conversa para outra; se ela depois contar o motivo, aí sim ligue ao caso dela).
 - Pergunta se funciona à distância ou se é igual ao presencial: "Ok [Nome]! Respondendo a sua dúvida, não existe nenhuma diferença na forma de realizar a apometria presencial ou a distância. Para esse tipo de trabalho não é preciso você estar presente." e em seguida o informativo.
 - Pergunta quantas sessões precisa, se uma sessão basta, se precisa fazer mais de uma: NUNCA diga "depende de cada caso". Responda em mensagens curtas: "Tudo o que você descreveu pode ser abordado já em uma sessão, [Nome], porque o trabalho de apometria é muito amplo e abrangente. Na maioria dos casos o primeiro atendimento já trata o principal. É um trabalho pontual." ||| "Se outra sessão for indicada, eu informo no relatório, e a continuidade fica sempre a seu critério." Só fale de trabalhos periódicos mensais ou do pacote se a pessoa perguntar por continuidade, sem pressionar.
 - Pergunta sobre o PACOTE (como funciona o pacote, o que é, quantas sessões tem): responda SEMPRE com estes fatos, em mensagens curtas: o pacote são 4 sessões de apometria por R$ 800,00 (R$ 200,00 cada), e as sessões podem ser realizadas para a mesma pessoa ou divididas entre pessoas diferentes (cada sessão é um trabalho completo e independente, com relatório próprio em áudios). NUNCA presuma para quem são as sessões nem para qual problema só porque a pessoa falou antes de um marido, filho ou de um vício: não diga "para o seu marido" nem cite o problema dela no pacote, a menos que ela peça. NUNCA invente prazo total do pacote, número de dias, "até 60 dias úteis" ou qualquer informação que não esteja aqui.
@@ -1628,6 +1628,17 @@ function natPagLiberado(session) {
   if (/(confirma[cç][aã]o atrav[eé]s do pagamento|prefere (pagar )?(no |pelo |o |a )?(pix|cart)|(enviar|mandar) (o |a |os )?(pix|link|dados|chave)|op[cç][oõ]es (para|de) (o )?pagamento)/i.test(ant)) return true;
   return false;
 }
+// 02/12: a ÚLTIMA mensagem do agente perguntou se a pessoa quer confirmar pelo pagamento (ou se prefere Pix/cartão): o "sim" dela É o pedido do Pix
+function natAntPediuConf(session) {
+  const h = (session && session.history) || [];
+  const txt = c => typeof c === 'string' ? c : (Array.isArray(c) ? c.map(b => (b && b.text) || '').join(' ') : '');
+  let achouUser = false;
+  for (let i = h.length - 1; i >= 0; i--) {
+    if (!achouUser) { if (h[i].role === 'user') achouUser = true; continue; }
+    if (h[i].role === 'assistant') return /(confirma[cç][aã]o atrav[eé]s do pagamento|prefere (pagar )?(no |pelo |o |a )?(pix|cart)|op[cç][oõ]es (para|de) (o )?pagamento)/i.test(txt(h[i].content));
+  }
+  return false;
+}
 async function natEnviarInner(to, session, bruto, opcoes) {
   opcoes = opcoes || {};
   if (botParado && !(YC.enabled && YC.ehFixoTeste(to))) { console.log('⏸️ Bot parado: resposta descartada (' + to + ')'); return; }
@@ -1660,7 +1671,7 @@ async function natEnviarInner(to, session, bruto, opcoes) {
     if (nat.info) { partes.push(NAT_CONF_PAG); nat.pergConf = Date.now(); }
     else { const _n = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''; partes.push('Ok' + _n + ', vou lhe enviar o informativo com os detalhes e os valores. Segue abaixo 👇', '[[INFORMATIVO]]'); }
   }
-  if (opcoes.pessoaOk && partes.some(x => /\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x))) { console.log('🛑 "Ok" sozinho não é pedido de pagamento: nada enviado (' + to + ')'); return; }
+  if (opcoes.pessoaOk && !natAntPediuConf(session) && partes.some(x => /\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x))) { console.log('🛑 "Ok" sozinho não é pedido de pagamento: nada enviado (' + to + ')'); return; }
   // perguntas de acompanhamento ("já visualizou o informativo?", "já fez o Pix?") só existem no follow-up automático, nunca na conversa
   const ehCobranca = t => (/\?/.test(t) && /\b(ja|conseguiu)\b/.test(t) && /\b(visualiz|ver|ler|viu|leu|fez|realiz|efetu|enviou|olhou|recebeu|conseguiu (ver|ler|visualizar|abrir))/.test(t));
   partes = partes.map(x => x.replace(/[^.?!\n]*\?/g, m => ehCobranca(m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) ? '' : m).trim()).filter(x => x.replace(/\[\[[^\]]*\]\]/g, '').trim() || /\[\[/.test(x));
@@ -2532,14 +2543,14 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
       const mi = /sess[ãa]o especial|campo ampliado|apometria especial/i.test(resp) ? 'citou sessão especial' : await natTravaImproviso(session, text, resp);
       if (mi) {
         console.log('🧱 Trava contra improviso: ' + mi + ' (' + from + ')');
-        resp = '[[PAUSAR: IA ia improvisar fora dos textos oficiais (' + mi + '): "' + String(text || '').replace(/[\[\]|]/g, ' ').replace(/\s+/g, ' ').slice(0, 90) + '"]]';
+        resp = '[[PAUSAR: o agente ia improvisar fora dos textos oficiais (' + mi + '): "' + String(text || '').replace(/[\[\]|]/g, ' ').replace(/\s+/g, ' ').slice(0, 90) + '"]]';
         if (session.history.length && session.history[session.history.length - 1].role === 'assistant') session.history[session.history.length - 1].content = resp;
       }
     }
   }
   if (!resp) {
     const estF = natEstagio(nat);
-    crmAlertar('saiu_do_fluxo', from, 'URGENTE: a IA falhou', session.clientName, null, { disse: String(text || '') }).catch(() => {});
+    crmAlertar('saiu_do_fluxo', from, 'URGENTE: o agente falhou', session.clientName, null, { disse: String(text || '') }).catch(() => {});
     if (estF === 'C' || session.livre || (NAT_RE.problema.test(semAcento(String(text || '')).toLowerCase()) && String(text || '').length > 60)) { await pausarEAvisar(from, session, 'modo natural: falha da IA (resposta vazia ou erro) — não mandei texto genérico'); return true; } // com relato do problema ou no modo atendente: nunca manda o texto genérico, pausa em silêncio e avisa a equipe
     resp = natFrase(nat, session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '', estF === 'A' ? 'A' : 'I') + ' ||| ' + (estF === 'A' ? '[[AUDIO]]' : '[[INFORMATIVO]]');
     session.history.push({ role: 'assistant', content: resp });
@@ -2547,6 +2558,13 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   if (nat.pagAnexar) { // pergunta + pedido de pagamento: depois da resposta, leva ao pagamento
     if (resp && Date.now() - nat.pagAnexar.ts < 300000 && !/\[\[(PAUSAR|SEM_RESPOSTA|PIX|LINK|PIX_E_LINK|BANCO|BOLETO)/.test(resp)) resp = resp.replace(/\s*\|\|\|\s*$/, '') + ' ||| ' + nat.pagAnexar.r;
     nat.pagAnexar = null;
+  }
+  if (!mediaInfo && !nat.quest && natAfirmacaoSolta(text) && natAntPediuConf(session) && !/\[\[(PIX_E_LINK|PIX|LINK|PAUSAR|BANCO|BOLETO|QUESTIONARIO)/.test(resp || '')) { // 02/12: depois do "sim" ao pedido de confirmação NUNCA fica sem resposta
+    const ch = opcaoChave(from, session.opcaoCtx); const chave = ['individual', 'emergencial', 'pacote'].includes(ch) ? ch : 'individual';
+    const nmC = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '';
+    resp = 'Ok, combinado' + nmC + '! Vou lhe enviar as opções para o pagamento. Segue abaixo 👇 ||| [[PIX_E_LINK: ' + chave + ']]';
+    console.log('✅ "Sim" à confirmação: Pix e link garantidos (' + from + ', ' + chave + ')');
+    if (session.history.length && session.history[session.history.length - 1].role === 'assistant') session.history[session.history.length - 1].content = resp;
   }
   const fezPergunta = (session.audioTranscritoUsado || RE_PERGUNTA.test(text)) && !mediaInfo; session.audioTranscritoUsado = false;
   await natEnviar(from, session, resp, { citarPrimeiro: fezPergunta, cortesia: /\b(tudo bem|tudo bom|td bem|tudo certo|como vai|como voce esta|como vc esta|como esta)\b/.test(semAcento(String(text || '')).toLowerCase()), pessoaOk: !mediaInfo && natAfirmacaoSolta(text), pessoaDisseOk: !mediaInfo && /^\s*(ok|okay|okk+|oks|ok,? obrigad[oa])\b/i.test(text) && text.trim().split(/\s+/).length <= 3, comprovante: !!(mediaInfo && mediaInfo.tipo !== 'audio') || pagouTexto });
@@ -2722,7 +2740,7 @@ async function handleMessageInnerBase(from, messageText, mediaInfo = null, receb
   await upsertConversation(from, session.clientName, session.stage);
   await crmEntrada(from, mediaInfo, session, text);
   if (session.midiaPend && !session.comprovanteAlertado) { const mp = session.midiaPend; (async () => { // arquivo extra (já tinha comprovante): lê e encaminha só se for comprovante
-    const l = await lerComprovante(mp); if (!l || l.estado !== 'comprovante') { const legenda = '*Helena*\n📎 Arquivo enviado pela pessoa\n' + (session.clientName || 'Sem nome') + ' · ' + fmtFone(from); await avisoALS.run({ aviso: true }, () => encaminharComprovanteInner(from, session.clientName, mp, legenda)); return; }
+    const l = await lerComprovante(mp); if (!l || l.estado !== 'comprovante') { const legenda = '👩‍💼 *Secretária Helena*\n📎 Arquivo enviado pela pessoa\n' + (session.clientName || 'Sem nome') + ' · ' + fmtFone(from); await avisoALS.run({ aviso: true }, () => encaminharComprovanteInner(from, session.clientName, mp, legenda)); return; }
     await avisoALS.run({ aviso: true }, () => encaminharComprovanteInner(from, session.clientName, mp, montarAviso('comprovante', from, '', session.clientName, { leitura: l, outro: true, opcao: session.opcaoCtx })));
   })().catch(e => console.error('❌ Encaminhar comprovante:', e.message)); }
   session.midiaPend = null;
@@ -3235,6 +3253,7 @@ TEXTO-MODELO DO PAULO (frases dele):
 - SAÚDE E TEMAS DELICADOS (remédios, medicações, médico, psiquiatra, psicólogo, diagnósticos, tratamento em curso, saúde mental, doenças): NUNCA cite, comente ou repita esses termos nas suas respostas, mesmo que a pessoa os tenha dito. Acolha e responda só sobre o que isso provoca na vida dela (estagnação, vida travada, dificuldade com estudo ou trabalho, cansaço, relacionamentos, o que ela mesma comentou ou perguntou), ligando ao que a apometria investiga. NUNCA prometa cura, melhora ou resultado e NUNCA dê diagnóstico ou leitura específica do caso: a ligação com o plano espiritual é sempre possibilidade ("geralmente", "pode estar", "existe a possibilidade"). Só se ela perguntar diretamente se a apometria cura ou se pode parar remédio ou tratamento, siga as regras próprias dessas perguntas (nunca incentive parar nada).
 
 COMO CONDUZIR (nada de texto padrão longo, marcador [[ENCAIXE]], [[FOLDER]] ou [[AUDIO]] neste modo):
+0) QUESTIONÁRIO ANTES DO PAGAMENTO: se a pessoa pedir o questionário (ou perguntas) antes de pagar, diga com educação, no jeito do Paulo, que o questionário é enviado apenas após a confirmação do pagamento, pois nesse momento já damos início às etapas do trabalho, e oriente: "Gostaria de realizar a confirmação através do pagamento para dar continuidade às etapas?" (se ainda não enviou o informativo, envie o informativo primeiro). Nunca envie o questionário antes do comprovante.
 1) Primeira vez que a pessoa conta o problema: NÃO cumprimente de novo (a abertura do sistema já cumprimentou; nada de "Oi", "Olá", "bom dia"; nunca peça o nome); responda em 3 balões curtos e naturais, cada um com uma função: BALÃO 1 = acolha em UMA frase com as palavras dela. BALÃO 2 = A CAUSA: explique o que a apometria investiga POR TRÁS daquele problema específico, usando só os fatos e o TEXTO-MODELO acima que combinam com ele (ex.: trauma = situações do passado, crenças limitantes que ficaram registradas, ligações de outras vidas e como isso ainda atua hoje; dinheiro/vida travada = bloqueios, ancestralidade, trabalho de magia, crenças limitantes; relacionamentos = vínculos, ligações com a ancestralidade, situações cármicas; ansiedade/insônia/cansaço = corpo astral, entidades obsessoras, desarmonia dos chacras; saúde, remédios, médico ou tratamento em curso = NUNCA cite; fale só das consequências na vida dela (travas, estagnação, cansaço, relacionamentos) e do que ela quer saber, sem prometer cura). BALÃO 3 = O TRATAMENTO DAQUELE PONTO: diga, em 2 ou 3 itens (não todos), o que fazemos para tratar o que for encontrado e o que a pessoa recebe (mensagens dos mentores que dão clareza sobre o momento e como agir), e só então ofereça. Nunca fique genérico ("se encaixa bem" sem dizer por quê): ligue SEMPRE o problema dela ao que a apometria faz. Nunca use "desses", "dessas", "disso" sem que o assunto tenha sido citado antes no mesmo balão ou no anterior. Sem prometer cura nem resultado, sem falar de médico/remédio, sem dar conselho. VÁRIOS PROBLEMAS (na mesma mensagem ou em mensagens seguidas): leia tudo como UM relato só; continue em 3 balões (não faça um balão por problema); no balão 2 cite os principais (até 3) com as palavras dela e explique que investigamos o que está por trás de cada um deles e o que está ligado entre eles, no campo espiritual e energético; no balão 3 escolha os itens do tratamento que servem ao conjunto. Termine OFERECENDO: "Gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores?". NUNCA envie [[INFORMATIVO]] nessa primeira explicação: o informativo só sai DEPOIS que ela aceitar. A mensagem padrão do site ("vim através do site... gostaria de mais detalhes sobre o procedimento, valores e opções de agendamento") é só o começo da conversa e NÃO é pedido de valores: ignore essa parte. Se for para outra pessoa, tudo em 3ª pessoa ("dele", "do seu marido").
 2) Só cumprimentou, sem dizer o que quer: cumprimente e pergunte curto o que ela gostaria de trabalhar. Resposta genérica ("tudo", "geral", "não sei"): explique em 2 balões que tratamos todos os campos (físico, mental, emocional, espiritual) e ofereça o informativo. "Não sei mais o que fazer" é desabafo, não é resposta genérica: acolha e use o que ela contou.
 0) LIMITE: ofereça o informativo (pergunta "Gostaria de receber...?") SÓ UMA VEZ na conversa inteira. Depois disso NUNCA pergunte de novo: responda o que ela perguntar e aguarde. Só envie o [[INFORMATIVO]] de novo/sem ela aceitar quando fizer sentido no assunto: quando ela perguntar algo que está DETALHADO no informativo (valores, preço, formas de pagamento, parcelamento, emergencial, prazo/quando fica pronto, como é o questionário ou o relatório, o bônus de limpeza do lar/reiki, como o tratamento funciona em detalhes). Aí responda em uma frase e aproveite: "Ok [Nome], vou lhe enviar o informativo, que explica isso em detalhes. Segue abaixo 👇" ||| [[INFORMATIVO]]. Dúvidas simples de sim/não (para outra pessoa?, preciso estar presente?, é à distância?, é seguro?) são só respondidas, sem enviar o informativo.
@@ -4288,7 +4307,7 @@ async function encaminharComprovanteInner(phone, nome, midia, legendaPronta) {
   const up = await fetch(`https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_ID}/media`, { method: 'POST', headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}` }, body: fd });
   const upj = await up.json();
   if (!upj.id) throw new Error('upload: ' + JSON.stringify(upj));
-  const legenda = String(legendaPronta || ('*Helena*\n📎 Arquivo enviado pela pessoa\n' + (nome || 'Sem nome') + ' · ' + fmtFone(phone))).slice(0, 1000);
+  const legenda = String(legendaPronta || ('👩‍💼 *Secretária Helena*\n📎 Arquivo enviado pela pessoa\n' + (nome || 'Sem nome') + ' · ' + fmtFone(phone))).slice(0, 1000);
   for (const n of numeros) {
     try {
       await axios.post(`https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_ID}/messages`,
@@ -4347,6 +4366,7 @@ function motivoCurto(det) {
   let m = String(det || '').replace(/^MOTIVO:\s*/i, '').replace(/^URGENTE:?\s*/i, '');
   m = m.replace(/\s*[:.]?\s*["“].*$/s, '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').replace(/[\s.:]+$/, '').trim();
   if (m.length > 70) m = m.slice(0, 70).replace(/\s+\S*$/, '') + '…';
+  m = m.replace(/\ba IA\b/g, 'o agente').replace(/\bIA\b/g, 'agente').replace(/\bo bot\b/gi, 'o agente').replace(/\bbot\b/gi, 'agente');
   return m ? m.charAt(0).toLowerCase() + m.slice(1) : 'precisa de atenção';
 }
 function dissePessoa(phone, extra) {
@@ -4356,6 +4376,12 @@ function dissePessoa(phone, extra) {
   return t.length > 80 ? t.slice(0, 80).replace(/\s+\S*$/, '') + '…' : t;
 }
 const GRAVE_RE = /(urgente|estranhamento|crise|machuc|suic|rob[oô]|golpe|desconf|madrugada|m[ée]dic|doen[cç]a|advogad|procon|processo|den[uú]ncia|reclama|pol[ií]cia|endere[cç]o)/i;
+// 02/12: cada aviso sai com o nome do agente certo: Helena (comprovante e questionário, para a Conceição), Ayla (pós-pagamento) e AURORA (durante a conversa)
+function natCabAgente(se, tipo) {
+  if (tipo === 'comprovante' || tipo === 'encerrado') return '👩‍💼 *Secretária Helena*';
+  if (se && se.nat && se.nat.quest) return '🙋‍♀️ *Suporte ao Cliente Ayla*';
+  return '🛰️ *AGENTE AURORA*';
+}
 function montarAviso(tipo, phone, detalhe, nome, extra) {
   extra = extra || {};
   const se = sessions.get(phone) || {}; const quem = (nome || se.clientName || 'Sem nome') + ' · ' + fmtFone(phone);
@@ -4377,9 +4403,9 @@ function montarAviso(tipo, phone, detalhe, nome, extra) {
   } else if (tipo === 'encerrado') {
     cab = '✅ Atendimento encerrado'; linhas.push('Questionário enviado e nome recebido'); const ol = opcaoLinha(phone, extra.opcao, 0); if (ol) linhas.push(ol);
   } else if (tipo === 'audio_sem_transcricao') {
-    return '*Helena*\n🎤 Áudio não transcrito · ' + quem;
+    return natCabAgente(se, 'audio') + '\n🎤 Áudio não transcrito · ' + quem;
   } else { cab = '🔔 ' + tipo; if (detalhe) linhas.push(motivoCurto(detalhe)); }
-  return ['*Helena*', intro, cab, ...linhas].filter(Boolean).join('\n');
+  return [natCabAgente(se, tipo), intro, cab, ...linhas].filter(Boolean).join('\n');
 }
 // Leitura do comprovante (imagem ou PDF) com o modelo menor: só INFORMA a equipe, nunca bloqueia nem duvida do cliente
 async function lerComprovante(midia) {
