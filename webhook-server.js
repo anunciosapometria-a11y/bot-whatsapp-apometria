@@ -4544,9 +4544,25 @@ async function rodarFollowups() {
       if (sil.tipo === 'adiou') { await adiarRetorno(r.phone, sess || {}, sil.dias || 7); continue; }
       if (sil.tipo === 'pausa' && horasSilencio < sil.horas) continue; // avisou que volta já: espera o tempo dela
       const jaInfo = !!(sess && sess.nat && sess.nat.info) || r.funil === 'valores';
-      const texto = (sil.tipo === 'pausa' && passo === 0)
+      if (passo >= 1) { // 02/12: quem NUNCA escreveu nada além da mensagem padrão do site recebe UM follow-up só
+        try {
+          const q = await pool.query("SELECT count(*)::int AS n FROM messages WHERE phone = $1 AND direction = 'in' AND content !~* 'vim atrav[eé]s do site'", [r.phone]);
+          if (q.rows[0] && q.rows[0].n === 0) { await pool.query("UPDATE conversations SET funil = 'sem_resposta' WHERE phone = $1", [r.phone]); await crmEvento(r.phone, 'followup', 'Pessoa nunca respondeu: encerrado após 1 follow-up'); continue; }
+        } catch (e) {}
+      }
+      let texto = (sil.tipo === 'pausa' && passo === 0)
         ? 'Olá, ' + saudacao() + (nome ? ' ' + nome : '') + '! Gostaria de dar continuidade em seu trabalho de apometria?'
         : textos[passo];
+      { // 02/12: nunca repete o mesmo tipo de follow-up (continuidade / avaliações / à disposição), nem os textos antigos já enviados
+        const tipos = t => [/continuidade/i.test(t) && 'cont', /avalia[cç][õo]es/i.test(t) && 'aval', /(caso tenha ficado alguma d[úu]vida|[úu]ltima mensagem)/i.test(t) && 'duv'].filter(Boolean);
+        let enviados = new Set();
+        try { const q = await pool.query("SELECT content FROM messages WHERE phone = $1 AND direction = 'out' ORDER BY created_at DESC LIMIT 12", [r.phone]); for (const m of q.rows) tipos(String(m.content || '')).forEach(k => enviados.add(k)); } catch (e) {}
+        if (tipos(texto).some(k => enviados.has(k))) {
+          const alt = textos.find(t => !tipos(t).some(k => enviados.has(k)));
+          if (alt) texto = alt;
+          else { try { await pool.query("UPDATE conversations SET followups_sent = 3, funil = 'sem_resposta' WHERE phone = $1", [r.phone]); await crmEvento(r.phone, 'followup', 'Follow-ups encerrados: os textos disponíveis já tinham sido enviados'); } catch (e) {} continue; }
+        }
+      }
       try {
         if (horasSilencio < 23.7) {
           if (!jaInfo && passo === 0) await sendBotoes(r.phone, texto, [{ id: 'fu_informativo', title: FU_BOTAO }]);
