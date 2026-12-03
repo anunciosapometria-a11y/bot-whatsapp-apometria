@@ -1614,6 +1614,7 @@ async function natEnviar(to, session, bruto, opcoes) {
   try { return await natEnviarInner(to, session, bruto, opcoes); }
   catch (e) { if (e instanceof NatCancela) { console.log('🛑 Envio cancelado: a pessoa estranhou durante o envio (' + to + ')'); return; } throw e; }
 }
+const NAT_PERG_CONF_RE = /(confirma[cç][aã]o atrav[eé]s do pagamento|prefere (pagar )?(no |pelo |o |a )?(pix|cart)|op[cç][oõ]es (para|de) (o )?pagamento|(realizar|fazer|efetuar) (o )?pagamento|gostaria de (pagar|fechar|confirmar)|quer (pagar|fechar|confirmar)|posso (lhe )?(enviar|mandar) (o |a |os |as )?(pix|link|dados|chave|op[cç][oõ]es)|forma de pagamento (prefere|deseja|gostaria)|(pix|cart[aã]o) (ou|\/) (pix|cart[aã]o))/i;
 const NAT_CONF_PAG = 'Gostaria de realizar a confirmação através do pagamento para dar continuidade às etapas?';
 // 02/12: o Pix/link só sai quando a pessoa PEDE os dados ou diz claramente que quer pagar/confirmar (ou já respondeu "sim" à pergunta de confirmação)
 function natPagLiberado(session) {
@@ -1625,20 +1626,38 @@ function natPagLiberado(session) {
   for (let i = h.length - 1; i >= 0; i--) { if (!ult && h[i].role === 'user') { ult = txt(h[i].content); continue; } if (ult && h[i].role === 'assistant') { ant = txt(h[i].content); break; } }
   const x = String(ult).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (/(\bpix\b|cartao|credito|debito|\blink\b|chave|dados|pagar|pagamento|pagto|transfer|boleto|parcel|fechar|fechado|fechou|contratar|confirm|agendar|marcar|individual|emergencial|pacote|\bnormal\b|vou fazer|pode marcar|combinado|\bquero (a |o )?(sessao|trabalho|apometria))/.test(x)) return true;
-  if (/(confirma[cç][aã]o atrav[eé]s do pagamento|prefere (pagar )?(no |pelo |o |a )?(pix|cart)|(enviar|mandar) (o |a |os )?(pix|link|dados|chave)|op[cç][oõ]es (para|de) (o )?pagamento)/i.test(ant)) return true;
+  if (NAT_PERG_CONF_RE.test(ant) || /(enviar|mandar) (o |a |os )?(pix|link|dados|chave)/i.test(ant)) return true;
   return false;
 }
 // 02/12: a ÚLTIMA mensagem do agente perguntou se a pessoa quer confirmar pelo pagamento (ou se prefere Pix/cartão): o "sim" dela É o pedido do Pix
-function natAntPediuConf(session) {
+function natAntPediuConf(session, semUserNoHist) {
   const h = (session && session.history) || [];
   const txt = c => typeof c === 'string' ? c : (Array.isArray(c) ? c.map(b => (b && b.text) || '').join(' ') : '');
-  let achouUser = false;
+  let achouUser = !!semUserNoHist; // true: a mensagem da pessoa ainda NÃO está no histórico (a última fala do agente é a que importa)
   for (let i = h.length - 1; i >= 0; i--) {
     if (!achouUser) { if (h[i].role === 'user') achouUser = true; continue; }
-    if (h[i].role === 'assistant') return /(confirma[cç][aã]o atrav[eé]s do pagamento|prefere (pagar )?(no |pelo |o |a )?(pix|cart)|op[cç][oõ]es (para|de) (o )?pagamento)/i.test(txt(h[i].content));
+    if (h[i].role === 'assistant') return NAT_PERG_CONF_RE.test(txt(h[i].content));
   }
   return false;
 }
+// 03/12: "sim" por contexto (curto, sem pergunta, sem negação): "sim", "quero", "gostaria sim", "pode ser", "vamos", "bora", "claro", "com certeza", 👍...
+function natAfirmaConf(t) {
+  const raw = String(t || '');
+  if (/\?/.test(raw)) return false;
+  const x = semAcento(raw).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!x) return /[\u{1F44D}\u{1F64F}✅\u{1F44C}\u{1F91D}\u{1F4AA}]/u.test(raw) && raw.length <= 12;
+  if (x.split(' ').length > 8) return false;
+  if (/\b(nao|ainda|depois|mais tarde|vou pensar|vou ver|calma|espera|aguarde|duvida|quanto|valor|qual|como|quando|porque|por que|talvez)\b/.test(x)) return false;
+  return /^(sim|quero|gostaria|pode|podemos|vamos|bora|claro|com certeza|certamente|positivo|fechado|fechou|combinado|ok|okay|certo|beleza|blz|isso|manda|mande|envia|envie|ta bom|ta certo|tudo bem|perfeito|otimo|show|top|uhum|aham|confirmo|confirmado|desejo|isso mesmo|tenho interesse|tenho sim)\b/.test(x);
+}
+// 03/12: depois da pergunta de confirmação, falar de Pix/cartão/link É pedir o pagamento ("pode ser no pix?", "no cartão mesmo")
+function natPedCtx(text, session, semUser) {
+  const x = semAcento(String(text || '')).toLowerCase();
+  if (!x.trim() || x.length > 160) return false;
+  if (NAT_DUVIDA.test(x) || /(ja (fiz|paguei|realizei|efetuei|enviei)|paguei|comprovante|transferi)/.test(x)) return false;
+  return NAT_RE.pagExp.test(x) && natAntPediuConf(session, semUser);
+}
+const NAT_MULTI_RE = /\b(2|3|5|6|7|8|9|10|duas|dois|tres|cinco|seis|sete|oito|nove|dez|varias|mais uma|outra|segunda)\s+(sessoes|sessao|atendimentos|atendimento|trabalhos)\b/; // 2+ sessões (sem ser o pacote de 4): a IA conduz e soma o Pix
 async function natEnviarInner(to, session, bruto, opcoes) {
   opcoes = opcoes || {};
   if (botParado && !(YC.enabled && YC.ehFixoTeste(to))) { console.log('⏸️ Bot parado: resposta descartada (' + to + ')'); return; }
@@ -1671,7 +1690,16 @@ async function natEnviarInner(to, session, bruto, opcoes) {
     if (nat.info) { partes.push(NAT_CONF_PAG); nat.pergConf = Date.now(); }
     else { const _n = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''; partes.push('Ok' + _n + ', vou lhe enviar o informativo com os detalhes e os valores. Segue abaixo 👇', '[[INFORMATIVO]]'); }
   }
-  if (opcoes.pessoaOk && !natAntPediuConf(session) && partes.some(x => /\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x))) { console.log('🛑 "Ok" sozinho não é pedido de pagamento: nada enviado (' + to + ')'); return; }
+  if (opcoes.pessoaOk && !natAntPediuConf(session) && partes.some(x => /\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x))) {
+    const jaRecebeu = !!(nat && (nat.pix || nat.link));
+    partes = partes.filter(x => !/\[\[(PIX_E_LINK|PIX|LINK)\b/.test(x) && !/(vou lhe enviar|segue abaixo|dados banc|op[cç][oõ]es para o pagamento|prefira pagar|segue o link)/i.test(x.replace(/\[\[[^\]]*\]\]/g, '')));
+    if (!partes.length) {
+      if (jaRecebeu) { console.log('🛑 "Ok" depois de já ter recebido o pagamento: só reconhece, nada reenviado (' + to + ')'); return; }
+      console.log('🛑 "Ok" sozinho não é pedido de pagamento: Pix/link retirado e confirmação perguntada (' + to + ')');
+      if (nat && nat.info) { partes.push(NAT_CONF_PAG); nat.pergConf = Date.now(); }
+      else { const _n2 = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''; partes.push('Ok' + _n2 + ', vou lhe enviar o informativo com os detalhes e os valores. Segue abaixo 👇', '[[INFORMATIVO]]'); }
+    }
+  }
   // perguntas de acompanhamento ("já visualizou o informativo?", "já fez o Pix?") só existem no follow-up automático, nunca na conversa
   const ehCobranca = t => (/\?/.test(t) && /\b(ja|conseguiu)\b/.test(t) && /\b(visualiz|ver|ler|viu|leu|fez|realiz|efetu|enviou|olhou|recebeu|conseguiu (ver|ler|visualizar|abrir))/.test(t));
   partes = partes.map(x => x.replace(/[^.?!\n]*\?/g, m => ehCobranca(m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) ? '' : m).trim()).filter(x => x.replace(/\[\[[^\]]*\]\]/g, '').trim() || /\[\[/.test(x));
@@ -2030,7 +2058,7 @@ function natFrasePrazo() { return 'Sobre o prazo para a realização do seu aten
 function natEstagio(nat) { return nat && nat.info ? 'C' : (nat && (nat.audExpl || nat.encaixe)) ? 'B' : 'A'; } // A: nada explicado | B: explicou, falta o informativo | C: informativo (valores) enviado
 const NAT_RE = {
   estranho: /(isso (e|eh) real|\be real\b|ser real|e verdade mesmo|(achei|acho|parece|isso e|isso eh|voces|atendimento|mensagem|conversa|resposta)[^.?!]{0,25}(estranh|esquisit)|\brobo\b|\bbot\b|automatic|inteligencia artificial|chat ?gpt|maquina|gente de verdade|pessoa de verdade|e humano|e uma pessoa|golpe|fake|falso|mentira|enganacao|desconfi|nao parece|parece (um |uma )?(robo|maquina|golpe))/,
-  fora: /(imovel|imoveis|apartamento|terreno|vender (a |o |minha |meu )?(casa|carro|apto|loja)|venda d[eo] (casa|carro|imovel|imoveis)|(para|pra|no|na|do|da|dos|das) ((o|a|os|as|meu|minha|meus|minhas|um|uma) )*(animal|animais|cachorr\w*|gat[oa]s?|cavalo|pet)\b|processo (judicial|na justica|criminal|trabalhista|contra)|judicial|justica|advogad|tribunal|\bjuiz|audiencia|processo de (heranca|inventario|divorcio|guarda|pensao)|divorcio (litigioso|judicial)|(para|pra) (a |minha |nossa )?empresa|cnpj|nota fiscal|reembols|cancel|adicionar (uma |mais uma )?sessao|mais uma sessao|outra sessao|segunda sessao|duas sessoes|dois trabalhos|dois atendimentos|varias sessoes|sessao extra|sessao a mais|pacote familiar)/,
+  fora: /(imovel|imoveis|apartamento|terreno|vender (a |o |minha |meu )?(casa|carro|apto|loja)|venda d[eo] (casa|carro|imovel|imoveis)|(para|pra|no|na|do|da|dos|das) ((o|a|os|as|meu|minha|meus|minhas|um|uma) )*(animal|animais|cachorr\w*|gat[oa]s?|cavalo|pet)\b|processo (judicial|na justica|criminal|trabalhista|contra)|judicial|justica|advogad|tribunal|\bjuiz|audiencia|processo de (heranca|inventario|divorcio|guarda|pensao)|divorcio (litigioso|judicial)|(para|pra) (a |minha |nossa )?empresa|cnpj|nota fiscal|reembols|cancel|pacote familiar)/,
   garantia: /(garantia|garante|garantid|promete|prometer|funciona mesmo|funciona de verdade|e garantido|vai resolver|resolve mesmo|devolve|dinheiro de volta)/,
   medico: /(\btem cura\b|(vai|pode|consegue|conseguem|da para|tem como|promete|garante)[^.?!]{0,25}\bcur(a|ar|am)\b|\bsubstitu\w*|(parar|largar|abandonar|deixar|suspender|interromper|dispensar)[^.?!]{0,20}(remedio|medicac|medicament|tratamento|quimio|medico)|(em vez|no lugar) d[eoa]s? (o |a )?(medico|remedio|tratamento))/, // só quando PERGUNTA se cura/substitui o tratamento; contar o problema (hérnia, câncer, remédios...) segue o fluxo normal
   medicoGrave: /(cancer|tumor|quimio|radioterap|remedio|psiquiatr|antidepress|medicacao|largar|parar)/,
@@ -2101,16 +2129,18 @@ function natRoteiro(text, session) {
   if (cx ? cx === 'garantia' : NAT_RE.garantia.test(x)) return pausa(EXPL, 'URGENTE assunto delicado (garantia de resultado): "' + resumo + '"', 'garantia');
   // limpeza energética do lar / reiki: o bot NUNCA fala disso; pergunta direta vai para o Paulo (em A/B segue o fluxo normal, o informativo já traz o bônus)
   if (limpLar && est !== 'A' && (/\?/.test(String(text)) || /\b(como (e|eh|funciona|fazem|faz|sao|e feita|e feito)|quando (e|eh|fazem|faz)|quanto tempo|fazem (a )?(limpeza|reiki)|explica)/.test(x)) && !NAT_RE.pagPedido.test(x)) return { r: (/reiki/.test(x) && !/limp/.test(x) ? NAT_REIKI_INCLUSO : NAT_LAR_INCLUSO), k: 'limpeza-lar' };
+  if (NAT_MULTI_RE.test(x)) return null; // 03/12: 2+ sessões: nada de atalho em código; a IA conduz ("Ok, podemos realizar dessa forma") e soma o Pix no pagamento
   // pagamento: SÓ com pedido explícito (intenção clara); pergunta sobre Pix/cartão não envia dados
   const corrige = (nat.pix || nat.link) && /(emergencial|pacote|\b339\b|\b800\b|individual|\bnormal\b)/.test(x);
-  if (natPedidoPag(text, est, nat)) {
+  if (natPedidoPag(text, est, nat) || natPedCtx(text, session, true)) {
     const pergValor = /(valor|valores|preco|quanto|como funciona)/.test(x) && est !== 'C' && !corrige;
     if (!pergValor) {
       const opc = /(emergenc|urgen|8 dias|08 dias|oito dias|mais rapido|\b339\b)/.test(x) ? 'emergencial' : /(pacote|4 sessoes|quatro sessoes|\b800\b)/.test(x) ? 'pacote' : 'individual';
       const quPix = /(\bpix\b|\bpics\b|\bchave\b|transferencia|deposito|dados bancarios)/.test(x), quCar = /(cartao|credito|debito|\blink\b|parcel)/.test(x);
       const m = quPix && !quCar ? 'PIX' : quCar && !quPix ? 'LINK' : (corrige && !quPix && !quCar && nat.metodo) ? nat.metodo : 'BOTH';
-      const pay = m === 'PIX' ? { r: 'Ok, combinado' + nm + '! Vou lhe enviar meus dados bancários para o pagamento. Segue abaixo 👇 ||| [[PIX: ' + NAT_VALOR[opc] + ']]', k: 'pag-pix', m }
-        : m === 'LINK' ? { r: 'Ok' + nm + '. Vou lhe enviar o link para o pagamento no cartão. Segue abaixo 👇 ||| [[LINK: ' + opc + ']]', k: 'pag-link', m }
+      const ctxP = !natPedidoPag(text, est, nat) && natPedCtx(text, session, true); // 03/12: respondeu à pergunta de confirmação falando de Pix/cartão: primeiro confirma o que ela disse, depois avisa que vai enviar
+      const pay = m === 'PIX' ? { r: (ctxP ? 'Ok' + nm + ', pode ser através do Pix. ||| Vou lhe enviar meus dados bancários para o pagamento. Segue abaixo 👇' : 'Ok, combinado' + nm + '! Vou lhe enviar meus dados bancários para o pagamento. Segue abaixo 👇') + ' ||| [[PIX: ' + NAT_VALOR[opc] + ']]', k: 'pag-pix', m }
+        : m === 'LINK' ? { r: (ctxP ? 'Sim' + nm + ', podemos realizar através do cartão. ||| Vou lhe enviar o link para o pagamento. Segue abaixo 👇' : 'Ok' + nm + '. Vou lhe enviar o link para o pagamento no cartão. Segue abaixo 👇') + ' ||| [[LINK: ' + opc + ']]', k: 'pag-link', m }
         : { r: 'Ok, combinado' + nm + '! Vou lhe enviar as opções para o pagamento. Segue abaixo 👇 ||| [[PIX_E_LINK: ' + opc + ']]', k: 'pag-ambos', m: 'BOTH' };
       // pergunta junto com o pedido: responde a pergunta primeiro e depois envia os dados, sem esquecer o pagamento
       const ofic = est === 'C' ? natOficial(x) : '';
@@ -2227,6 +2257,7 @@ function natAcolhe(session, text) {
   return '[[CITAR]]' + V[nat.acolheIdx];
 }
 // Rede de segurança sobre a resposta da IA: nada de valores/links fora do roteiro, nada de pular etapa
+const NAT_SOMAS = [578, 867].concat(Array.from({ length: 17 }, (_, i) => 200 * (i + 4))); // 2 = 578, 3 = 867, 4 ou mais = R$ 200 cada (800, 1000, 1200...)
 function natSaneia(session, resp, text) {
   const nat = session.nat || {};
   const est = natEstagio(nat);
@@ -2238,7 +2269,7 @@ function natSaneia(session, resp, text) {
     console.log('🧹 Limpeza/reiki: trecho da IA removido');
     r = keep.join('|||').trim() || '[[SEM_RESPOSTA]]';
   }
-  if (/\[\[(PIX_E_LINK|PIX|LINK|BANCO|BOLETO)/.test(r) && !natPedidoPag(text, est, nat) && (/\?/.test(String(text || '')) || NAT_RE.pagExp.test(semAcento(String(text || '')).toLowerCase()))) {
+  if (/\[\[(PIX_E_LINK|PIX|LINK|BANCO|BOLETO)/.test(r) && !(natPedidoPag(text, est, nat) || natPedCtx(text, session)) && (/\?/.test(String(text || '')) || NAT_RE.pagExp.test(semAcento(String(text || '')).toLowerCase()))) {
     console.log('🛡️ Pagamento sem pedido explícito: dados NÃO enviados (resposta da IA trocada)');
     return est === 'C' ? '[[FORMASPAG]]' : natFrase(nat, nm, est === 'B' ? 'I' : 'A') + ' ||| ' + (est === 'B' ? '[[INFORMATIVO]]' : '[[AUDIO]]');
   }
@@ -2279,10 +2310,10 @@ function natSaneia(session, resp, text) {
       r = ps.join(' ||| ');
     }
   }
-  const permitidos = new Set(livreS ? [289, 339, 800, 200, 144, 145, 400, 300, 150, 600] : [289, 339, 800, 200, 144, 145]);
+  const permitidos = new Set((livreS ? [289, 339, 800, 200, 144, 145, 400, 300, 150, 600] : [289, 339, 800, 200, 144, 145]).concat(NAT_SOMAS));
   const dinheiro = [...sem.matchAll(/R\$\s*(\d[\d.]*)/g)].map(m => parseInt(m[1].replace(/\./g, ''), 10));
   if (dinheiro.some(v => !permitidos.has(v))) return pausa('valor fora do roteiro na resposta da IA (descartada): "' + String(text || '').slice(0, 70) + '"');
-  for (const m of r.matchAll(/\[\[PIX:([^\]]*)\]\]/g)) if (!(livreS ? /\b(289|339|800|144|145|400|300|150|600)\b/ : /\b(289|339|800|144|145)\b/).test(m[1])) return pausa('Pix com valor fora do roteiro (descartado): "' + String(text || '').slice(0, 70) + '"');
+  for (const m of r.matchAll(/\[\[PIX:([^\]]*)\]\]/g)) if (!((livreS ? /\b(289|339|800|144|145|400|300|150|600)\b/ : /\b(289|339|800|144|145)\b/).test(m[1]) || NAT_SOMAS.includes(parseInt(((m[1].match(/\d[\d.]*/) || ['0'])[0]).replace(/\./g, ''), 10)))) return pausa('Pix com valor fora do roteiro (descartado): "' + String(text || '').slice(0, 70) + '"');
   for (const m of r.matchAll(/\[\[(?:LINK|PIX_E_LINK):([^\]]*)\]\]/g)) if (!(livreS ? /(individual|emergencial|pacote|familiar|dois|empresa|imoveis|animais)/i : /(individual|emergencial|pacote)/i).test(semAcento(m[1]))) return pausa('link fora do roteiro (descartado): "' + String(text || '').slice(0, 70) + '"');
   if (/\[\[BOLETO:\s*(?!289)/.test(r)) return pausa('boleto fora do roteiro (descartado)');
   if (!/\[\[(LINK|PIX_E_LINK)/.test(r) && /(link (atualizado|novo|correto|com as)|vou (lhe )?(enviar|gerar|mandar|passar) o link)/i.test(sem)) return pausa('IA prometeu link fora do roteiro (descartado)');
@@ -2310,9 +2341,9 @@ const NAT_CTX_SYS = 'Você classifica a ÚLTIMA mensagem de uma pessoa que conve
   'estranhamento = a pessoa desconfia do atendimento, pergunta ou insinua que está falando com robô/IA/golpe, pede para falar com uma pessoa de verdade, acha o atendimento estranho/falso.\n' +
   'cura = a pessoa PERGUNTA se o trabalho cura, trata ou substitui médico/remédio, ou diz que vai parar/largar remédio ou tratamento por causa do trabalho.\n' +
   'garantia = a pessoa pede garantia, promessa ou certeza de resultado, ou devolução do dinheiro.\n' +
-  'fora = assunto fora do serviço: pedir o trabalho para imóvel, empresa, casa, animal de estimação; processo judicial/advogado; pedir sessão extra ou pacote diferente do oferecido; cancelamento, reembolso, nota fiscal.\n' +
+  'fora = assunto fora do serviço: pedir o trabalho para imóvel, empresa, casa, animal de estimação; processo judicial/advogado; pacote familiar; cancelamento, reembolso, nota fiscal.\n' +
   'conhecido = a pessoa já é cliente/atendida pelo Paulo ou pelo Instituto, foi indicada por alguém do Instituto, ou pergunta pelo andamento/status de um trabalho já contratado ou pago.\n' +
-  'nenhum = todo o resto. Em especial: a pessoa apenas CONTA o que vive (saúde, doença, hérnia, dor, cirurgia, remédios que toma, divórcio emocional ou "energético", luto, família, sensações estranhas), cumprimenta, agradece, tem dúvida comum sobre como funciona, ou usa a palavra em sentido comum ("é verdade", "sessão de terapia que já fiz", "tratamento que faço").';
+  'nenhum = todo o resto. Em especial: querer fazer 2 ou mais sessões, ou uma quantidade diferente de sessões (para si ou para outras pessoas), NÃO é "fora" (é nenhum); a pessoa apenas CONTA o que vive (saúde, doença, hérnia, dor, cirurgia, remédios que toma, divórcio emocional ou "energético", luto, família, sensações estranhas), cumprimenta, agradece, tem dúvida comum sobre como funciona, ou usa a palavra em sentido comum ("é verdade", "sessão de terapia que já fiz", "tratamento que faço").';
 async function natCtxAnalisa(text, session) {
   try {
     if (session._natCtx && session._natCtx.txt === text) return;
@@ -2559,7 +2590,7 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     if (resp && Date.now() - nat.pagAnexar.ts < 300000 && !/\[\[(PAUSAR|SEM_RESPOSTA|PIX|LINK|PIX_E_LINK|BANCO|BOLETO)/.test(resp)) resp = resp.replace(/\s*\|\|\|\s*$/, '') + ' ||| ' + nat.pagAnexar.r;
     nat.pagAnexar = null;
   }
-  if (!mediaInfo && !nat.quest && natAfirmacaoSolta(text) && natAntPediuConf(session) && !/\[\[(PIX_E_LINK|PIX|LINK|PAUSAR|BANCO|BOLETO|QUESTIONARIO)/.test(resp || '')) { // 02/12: depois do "sim" ao pedido de confirmação NUNCA fica sem resposta
+  if (!mediaInfo && !nat.quest && (natAfirmacaoSolta(text) || natAfirmaConf(text)) && natAntPediuConf(session) && !/\[\[(PIX_E_LINK|PIX|LINK|PAUSAR|BANCO|BOLETO|QUESTIONARIO)/.test(resp || '')) { // 02/12: depois do "sim" ao pedido de confirmação NUNCA fica sem resposta
     const ch = opcaoChave(from, session.opcaoCtx); const chave = ['individual', 'emergencial', 'pacote'].includes(ch) ? ch : 'individual';
     const nmC = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '';
     resp = 'Ok, combinado' + nmC + '! Vou lhe enviar as opções para o pagamento. Segue abaixo 👇 ||| [[PIX_E_LINK: ' + chave + ']]';
