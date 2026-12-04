@@ -3134,6 +3134,7 @@ setTimeout(carregarParada, 4000);
 // ─── HELENA, A SECRETÁRIA (03/12): conversa com a equipe (só admins) pelo número do Instituto ───────────────
 // Consulta o banco com ferramentas fixas (nada de SQL livre); ações que mexem em cliente só depois do "sim" do admin.
 const HELENA_NOMES = { '17996171026': 'Guilherme' };
+const HELENA_CAB = '👩‍💼 *Secretária Helena*\n'; // cabeçalho em negrito no topo de toda mensagem dela
 const helenaPend = new Map();   // fone do admin -> ação aguardando confirmação
 const helenaFila = new Map();   // fone do admin -> fila (uma mensagem por vez)
 const helenaIgnora = ph => ehAdmin(ph) || (typeof YC !== 'undefined' && YC.enabled && (YC.ehFixoTeste(ph) || YC.isTester(ph)));
@@ -3160,14 +3161,15 @@ async function helenaAcha(busca) {
 const HELENA_TOOLS = [
   { name: 'consultar_conversas', description: 'Lista pessoas do atendimento por filtro. Use para: quem pagou, quem preencheu o questionário, quem pagou e ainda não preencheu, quem viu os valores e ficou sem pagar, contatos novos, conversas pausadas, quem parou de responder, atividade do período. Datas no formato AAAA-MM-DD (horário de Brasília); sem datas = hoje.', input_schema: { type: 'object', properties: { filtro: { type: 'string', enum: ['pagaram', 'questionario', 'pago_sem_questionario', 'sem_pagamento', 'novos', 'pausadas', 'sem_resposta', 'ativas'] }, desde: { type: 'string' }, ate: { type: 'string' }, busca: { type: 'string', description: 'nome ou telefone para filtrar (opcional)' }, limite: { type: 'integer' } }, required: ['filtro'] } },
   { name: 'resumo_periodo', description: 'Números do período: contatos novos, viram valores, comprovantes (pagaram) com valor estimado, questionários, pausadas, sem pagamento. Datas AAAA-MM-DD; sem datas = hoje.', input_schema: { type: 'object', properties: { desde: { type: 'string' }, ate: { type: 'string' } } } },
-  { name: 'ler_conversa', description: 'Mostra a ficha e as últimas mensagens da conversa de uma pessoa (cliente e agente) e as notas.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'nome ou telefone' }, limite: { type: 'integer' } }, required: ['busca'] } },
+  { name: 'ver_comprovante', description: 'Olha o comprovante (foto ou PDF) que a pessoa enviou à Aurora e diz se é mesmo um comprovante, o tipo (Pix, boleto...), o valor pago e a data. Use quando perguntarem quanto a pessoa pagou, se o comprovante é válido ou se já pagou.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'Nome ou telefone da pessoa' } }, required: ['busca'] } },
+  { name: 'ler_conversa', description: 'Mostra a ficha e as últimas mensagens da conversa de uma pessoa (cliente e Aurora) e as notas.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'nome ou telefone' }, limite: { type: 'integer' } }, required: ['busca'] } },
   { name: 'eventos_recentes', description: 'Histórico de acontecimentos do sistema (alertas, pausas, comprovantes, follow-ups, notas). Datas AAAA-MM-DD; sem datas = hoje.', input_schema: { type: 'object', properties: { desde: { type: 'string' }, ate: { type: 'string' }, tipo: { type: 'string' }, busca: { type: 'string' }, limite: { type: 'integer' } } } },
   { name: 'prazos', description: 'Trabalhos pagos em andamento com dias úteis decorridos e restantes (individual 15, emergencial 8). Não inclui os que têm nota "relatório entregue".', input_schema: { type: 'object', properties: { ate_dias_restantes: { type: 'integer', description: 'só os que faltam até N dias úteis (padrão 5; use 99 para todos)' } } } },
   { name: 'anotar', description: 'Grava uma nota na ficha da pessoa (ex.: "Relatório entregue", "pediu para remarcar"). Executa na hora.', input_schema: { type: 'object', properties: { busca: { type: 'string' }, nota: { type: 'string' } }, required: ['busca', 'nota'] } },
   { name: 'propor_acao', description: 'Prepara uma ação interna na ficha/conversa (nunca envia nada a cliente). NÃO executa: depois de chamar, mostre ao admin exatamente o que será feito e pergunte "Confirma?". Só executa quando o admin responder sim. tipos: pausar_bot, religar_bot, marcar_pago (opcao opcional: individual, emergencial, pacote), marcar_questionario. A Helena NUNCA envia mensagem a cliente.', input_schema: { type: 'object', properties: { tipo: { type: 'string', enum: ['pausar_bot', 'religar_bot', 'marcar_pago', 'marcar_questionario'] }, busca: { type: 'string' }, opcao: { type: 'string' } }, required: ['tipo', 'busca'] } },
-  { name: 'registrar_pedido_ajuste', description: 'Quando a equipe pede para mudar o jeito do agente de atendimento (regra, texto, comportamento), registra o pedido para o Guilherme ajustar. Você não altera o agente.', input_schema: { type: 'object', properties: { pedido: { type: 'string' } }, required: ['pedido'] } },
-  { name: 'conversa_paulo', description: 'Mostra a conversa de uma pessoa com o Paulo no WhatsApp dele (arquivo ao vivo): o que a pessoa escreveu, o que o Paulo respondeu pelo celular, as respostas do robô e os áudios transcritos. Serve para qualquer contato, cliente ou não.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'nome ou telefone' }, limite: { type: 'integer', description: 'quantas mensagens recentes (padrão 30, máx 60)' } }, required: ['busca'] } },
-  { name: 'esperando_resposta_paulo', description: 'Lista quem mandou a última mensagem e ainda não teve resposta (nem do Paulo, nem do robô), do mais antigo ao mais recente.', input_schema: { type: 'object', properties: { horas: { type: 'integer', description: 'janela em horas (padrão 48, máx 720)' } } } },
+  { name: 'registrar_pedido_ajuste', description: 'Quando a equipe pede para mudar o jeito da Aurora (regra, texto, comportamento), registra o pedido para o Guilherme ajustar. Você não altera o agente.', input_schema: { type: 'object', properties: { pedido: { type: 'string' } }, required: ['pedido'] } },
+  { name: 'conversa_paulo', description: 'Mostra a conversa de uma pessoa com o Paulo no WhatsApp dele (arquivo ao vivo): o que a pessoa escreveu, o que o Paulo respondeu pelo celular, as respostas da Aurora e os áudios transcritos. Serve para qualquer contato, cliente ou não.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'nome ou telefone' }, limite: { type: 'integer', description: 'quantas mensagens recentes (padrão 30, máx 60)' } }, required: ['busca'] } },
+  { name: 'esperando_resposta_paulo', description: 'Lista quem mandou a última mensagem e ainda não teve resposta (nem do Paulo, nem da Aurora), do mais antigo ao mais recente.', input_schema: { type: 'object', properties: { horas: { type: 'integer', description: 'janela em horas (padrão 48, máx 720)' } } } },
   { name: 'atividade_paulo', description: 'Movimento do WhatsApp do Paulo no período: quem falou, quantas mensagens recebeu e enviou, e quando foi a última. Datas AAAA-MM-DD; sem datas = hoje.', input_schema: { type: 'object', properties: { desde: { type: 'string' }, ate: { type: 'string' } } } },
   { name: 'buscar_nas_conversas', description: 'Procura uma palavra ou frase nas conversas do WhatsApp do Paulo (texto e áudios transcritos) e mostra os trechos com o nome de quem falou.', input_schema: { type: 'object', properties: { termo: { type: 'string' }, dias: { type: 'integer', description: 'quantos dias para trás (padrão 30, máx 365)' } }, required: ['termo'] } },
   { name: 'questionario_respostas', description: 'Lê na planilha o que a pessoa respondeu no questionário (nome, estados físicos, emocionais, mentais, objetivos etc.). Dados sensíveis de saúde: use só para o que a equipe pediu.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'nome completo ou telefone' } }, required: ['busca'] } }
@@ -3237,11 +3239,19 @@ async function helenaFerramenta(fone, nome, a) {
     const pausadas = (await pool.query('SELECT phone FROM conversations WHERE bot_off = true')).rows.filter(r => !helenaIgnora(r.phone)).length;
     return { periodo: d1 + ' a ' + d2, contatos_novos: novos.length, conversas_ativas: ativas.length, pagaram: pagos.length, valor_estimado_pagos: 'R$ ' + total + (semOpcao ? ' (+' + semOpcao + ' sem opção identificada)' : ''), preencheram_questionario: quest.length, viram_valores_e_ficaram_sem_pagar: sempag.length, conversas_pausadas_agora: pausadas, aviso: 'Pagou = comprovante recebido ou a pessoa disse que pagou; não há conferência no banco.' };
   }
+  if (nome === 'ver_comprovante') {
+    const x = await helenaAcha(a.busca); if (x.erro) return x; const r = x.row;
+    const ms = (await pool.query("SELECT id, media_base64, media_mime, created_at FROM messages WHERE phone = $1 AND direction = 'in' AND media_base64 IS NOT NULL AND (media_mime ILIKE 'image/%' OR media_mime ILIKE 'application/pdf%') ORDER BY id DESC LIMIT 3", [r.phone])).rows;
+    if (!ms.length) return { pessoa: r.client_name || fmtFone(r.phone), arquivos: 0, aviso: 'Não há foto nem PDF de comprovante recebido por esta pessoa na conversa com a Aurora.', comprovante_na_ficha: r.comprovante_at ? helenaDt(r.comprovante_at) : null };
+    const lista = [];
+    for (const m of ms) { const l = await lerComprovante({ base64: m.media_base64, mime: m.media_mime }); lista.push(l ? { recebido: helenaDt(m.created_at), situacao: l.estado === 'comprovante' ? 'é comprovante' : l.estado === 'recusado' ? 'comprovante de pagamento recusado/não concluído' : 'não é comprovante', tipo: l.tipo || null, valor: l.valor ? 'R$ ' + l.valor : null, data: l.data || null } : { recebido: helenaDt(m.created_at), situacao: 'não consegui ler este arquivo' }); }
+    return { pessoa: r.client_name || fmtFone(r.phone), arquivos: lista.length, leitura: lista, comprovante_na_ficha: r.comprovante_at ? helenaDt(r.comprovante_at) : null };
+  }
   if (nome === 'ler_conversa') {
     const x = await helenaAcha(a.busca); if (x.erro) return x; const r = x.row;
     const lim = Math.min(Math.max(parseInt(a.limite, 10) || 20, 1), 40);
     const m = (await pool.query("SELECT direction, content, created_at FROM messages WHERE phone = $1 AND content IS NOT NULL ORDER BY created_at DESC LIMIT $2", [r.phone, lim])).rows.reverse();
-    return { ficha: helenaLinha(r), mensagens: m.map(z => (z.direction === 'in' ? 'CLIENTE' : 'AGENTE') + ' ' + helenaDt(z.created_at) + ': ' + String(z.content).replace(/\s+/g, ' ').slice(0, 320)) };
+    return { ficha: helenaLinha(r), mensagens: m.map(z => (z.direction === 'in' ? 'CLIENTE' : 'AURORA/EQUIPE') + ' ' + helenaDt(z.created_at) + ': ' + String(z.content).replace(/\s+/g, ' ').slice(0, 320)) };
   }
   if (nome === 'eventos_recentes') {
     const [d1, d2] = helenaPeriodo(a.desde, a.ate); const lim = Math.min(Math.max(parseInt(a.limite, 10) || 30, 1), 60);
@@ -3270,8 +3280,8 @@ async function helenaFerramenta(fone, nome, a) {
     const x = await helenaAcha(a.busca); if (x.erro) return x; const r = x.row; const tipo = a.tipo;
     let resumo;
     if (tipo === 'enviar_mensagem') return { erro: 'Não envio mensagem a clientes. Posso redigir o texto aqui para você mandar.' };
-    if (tipo === 'pausar_bot') resumo = 'Pausar o bot na conversa de ' + (r.client_name || fmtFone(r.phone)) + ' (' + fmtFone(r.phone) + ')';
-    else if (tipo === 'religar_bot') resumo = 'Religar o bot na conversa de ' + (r.client_name || fmtFone(r.phone)) + ' (' + fmtFone(r.phone) + ')';
+    if (tipo === 'pausar_bot') resumo = 'Pausar a Aurora na conversa de ' + (r.client_name || fmtFone(r.phone)) + ' (' + fmtFone(r.phone) + ')';
+    else if (tipo === 'religar_bot') resumo = 'Religar a Aurora na conversa de ' + (r.client_name || fmtFone(r.phone)) + ' (' + fmtFone(r.phone) + ')';
     else if (tipo === 'marcar_pago') { if (r.comprovante_at) return { erro: 'Essa pessoa já consta como paga (comprovante em ' + helenaDt(r.comprovante_at) + ').' }; resumo = 'Marcar ' + (r.client_name || fmtFone(r.phone)) + ' (' + fmtFone(r.phone) + ') como PAGA' + (a.opcao ? ' na opção ' + a.opcao : '') + ', sem mandar nada ao cliente e sem acompanhamento automático'; }
     else if (tipo === 'marcar_questionario') { if (r.questionario_at) return { erro: 'Já consta questionário respondido em ' + helenaDt(r.questionario_at) + '.' }; resumo = 'Marcar o questionário de ' + (r.client_name || fmtFone(r.phone)) + ' (' + fmtFone(r.phone) + ') como RESPONDIDO'; }
     else return { erro: 'Ação desconhecida.' };
@@ -3293,19 +3303,19 @@ async function helenaFerramenta(fone, nome, a) {
       const lim = Math.min(Math.max(parseInt(a.limite, 10) || 30, 1), 60);
       const rows = (await helenaArqPool.query('SELECT m.direction, m.origin, m.type, m.body, m.ts, ' + TX + ' AS transcricao FROM messages m ' + JN + ' WHERE m.phone = $1 AND NOT m.deleted ORDER BY m.ts DESC LIMIT $2', [x.phone, lim])).rows;
       const msgs = rows.map(r => ({ direction: r.direction, origin: r.origin, type: r.type, body: r.body, transcricao: r.transcricao, ts: new Date(r.ts).getTime() }));
-      try { // respostas do robô ficam no banco do bot
+      try { // respostas da Aurora ficam no banco do bot
         const b = (await pool.query("SELECT content, created_at FROM messages WHERE phone = $1 AND direction = 'out' AND content IS NOT NULL ORDER BY created_at DESC LIMIT $2", [x.phone, lim])).rows;
         for (const z of b) { const ts = new Date(z.created_at).getTime(); if (!msgs.some(m => m.direction === 'out' && m.body && z.content && String(m.body).slice(0, 60) === String(z.content).slice(0, 60) && Math.abs(m.ts - ts) < 120000)) msgs.push({ direction: 'out', origin: 'bot', type: 'text', body: z.content, ts }); }
       } catch (e) { /* sem o banco do bot, segue só com o arquivo */ }
       msgs.sort((p, q) => p.ts - q.ts);
       const ult = msgs.slice(-lim);
-      return { pessoa: x.nome || '(sem nome salvo)', fone: fmtFone(x.phone), mostrando: ult.length, mensagens: ult.map(m => helenaDt(m.ts) + ' ' + (m.direction === 'in' ? 'CLIENTE' : m.origin === 'bot' ? 'ROBÔ' : 'PAULO') + helenaMsgTipo(m.type) + ': ' + helenaMsgTxt(m).slice(0, 380)) };
+      return { pessoa: x.nome || '(sem nome salvo)', fone: fmtFone(x.phone), mostrando: ult.length, mensagens: ult.map(m => helenaDt(m.ts) + ' ' + (m.direction === 'in' ? 'CLIENTE' : m.origin === 'bot' ? 'AURORA' : 'PAULO') + helenaMsgTipo(m.type) + ': ' + helenaMsgTxt(m).slice(0, 380)) };
     }
     if (nome === 'esperando_resposta_paulo') {
       const h = Math.min(Math.max(parseInt(a.horas, 10) || 48, 1), 720);
       const rows = (await helenaArqPool.query("SELECT * FROM (SELECT DISTINCT ON (m.phone) m.phone, m.direction, m.type, m.body, m.ts, " + TX + " AS transcricao FROM messages m " + JN + " WHERE NOT m.deleted AND m.ts > now() - ($1 || ' hours')::interval ORDER BY m.phone, m.ts DESC) x WHERE direction = 'in' ORDER BY ts ASC LIMIT 200", [String(h)])).rows;
       let esperando = rows;
-      try { // quem o robô já respondeu depois não está esperando
+      try { // quem a Aurora já respondeu depois não está esperando
         const bot = (await pool.query("SELECT phone, max(created_at) AS m FROM messages WHERE direction = 'out' AND phone = ANY($1) GROUP BY phone", [rows.map(r => r.phone)])).rows; const mapa = {}; for (const z of bot) mapa[z.phone] = new Date(z.m).getTime();
         esperando = rows.filter(r => !(mapa[r.phone] && mapa[r.phone] > new Date(r.ts).getTime()));
       } catch (e) { /* segue sem o cruzamento */ }
@@ -3323,15 +3333,15 @@ async function helenaFerramenta(fone, nome, a) {
       const dias = Math.min(Math.max(parseInt(a.dias, 10) || 30, 1), 365);
       const rows = (await helenaArqPool.query("SELECT m.phone, m.direction, m.origin, m.type, m.body, m.ts, " + TX + " AS transcricao FROM messages m " + JN + " WHERE NOT m.deleted AND m.ts > now() - ($2 || ' days')::interval AND (COALESCE(m.body, '') || ' ' || COALESCE(" + TX + ", '')) ILIKE $1 ORDER BY m.ts DESC LIMIT 25", ['%' + termo.replace(/[%_]/g, '') + '%', String(dias)])).rows;
       const nomes = await helenaArqNomes([...new Set(rows.map(r => r.phone))]);
-      return { termo, dias, total: rows.length, trechos: rows.map(r => helenaDt(r.ts) + ' · ' + (nomes[r.phone] || fmtFone(r.phone)) + ' · ' + (r.direction === 'in' ? 'CLIENTE' : r.origin === 'bot' ? 'ROBÔ' : 'PAULO') + helenaMsgTipo(r.type) + ': ' + helenaMsgTxt(r).slice(0, 260)) };
+      return { termo, dias, total: rows.length, trechos: rows.map(r => helenaDt(r.ts) + ' · ' + (nomes[r.phone] || fmtFone(r.phone)) + ' · ' + (r.direction === 'in' ? 'CLIENTE' : r.origin === 'bot' ? 'AURORA' : 'PAULO') + helenaMsgTipo(r.type) + ': ' + helenaMsgTxt(r).slice(0, 260)) };
     }
   }
   return { erro: 'Ferramenta desconhecida.' };
 }
 async function helenaExecuta(fone, p) {
   const ph = p.phone;
-  if (p.tipo === 'pausar_bot') { setPausado(ph, true); await crmEvento(ph, 'humano_assumiu', 'PAUSADO pela Helena a pedido da equipe.'); return '✅ Pausei o bot na conversa de ' + (p.nome || fmtFone(ph)) + '.'; }
-  if (p.tipo === 'religar_bot') { setPausado(ph, false); await pool.query('UPDATE conversations SET bot_off = false WHERE phone = $1', [ph]); return '✅ Religuei o bot na conversa de ' + (p.nome || fmtFone(ph)) + '.'; }
+  if (p.tipo === 'pausar_bot') { setPausado(ph, true); await crmEvento(ph, 'humano_assumiu', 'PAUSADO pela Helena a pedido da equipe.'); return '✅ Pausei a Aurora na conversa de ' + (p.nome || fmtFone(ph)) + '.'; }
+  if (p.tipo === 'religar_bot') { setPausado(ph, false); await pool.query('UPDATE conversations SET bot_off = false WHERE phone = $1', [ph]); return '✅ Religuei a Aurora na conversa de ' + (p.nome || fmtFone(ph)) + '.'; }
   if (p.tipo === 'marcar_pago') {
     const op = opcaoChave(ph, p.opcao) || null;
     await pool.query("UPDATE conversations SET funil = 'comprovante', comprovante_at = now(), followup_off = true, pos_off = true, opcao = COALESCE($2, opcao) WHERE phone = $1", [ph, op]);
@@ -3354,12 +3364,13 @@ function helenaSystem(fone) {
   '- Datas e horas sempre no horário de Brasília, no formato dd/mm. Quando a pessoa disser "hoje", "ontem", "essa semana", converta para datas AAAA-MM-DD a partir de agora.\n' +
   '- FORMATO: fale como uma secretária de verdade falaria no WhatsApp: fala corrida, natural e curta, SEM tabelas, SEM listas com marcadores e SEM títulos em negrito para cada assunto. Vá direto ao assunto (cumprimente só na primeira mensagem da conversa). Conte em frases curtas, em 2 ou 3 linhas por bloco, separando assuntos diferentes com uma linha em branco; cite as pessoas pelo nome dentro da frase (ex.: "A Maria Silva mandou o comprovante às 9h14, no individual, e já respondeu o questionário."). Não escreva o telefone, a menos que peçam ou que haja duas pessoas com o mesmo nome. Datas como 03/12 e horas como 9h14. Só use *negrito* (um asterisco de cada lado) para algo realmente importante, como um alerta de prazo vencido. EXCEÇÃO: quando a lista passar de uns 6 nomes, use linhas curtas, uma por pessoa, só com • nome e o que importa, para ficar legível, e mostre no máximo 10 (pergunte "Quer ver o resto?"). Quando não houver ninguém, diga em uma frase (ex.: "Hoje ninguém pagou ainda."). Termine, quando fizer sentido, com UMA pergunta curta oferecendo o próximo passo. Nunca repita a pergunta do admin nem explique como consultou.\n' +
   '- REGRA INVIOLÁVEL: você NUNCA fala com cliente. Não envia, não responde e não encaminha mensagem a nenhuma pessoa que não seja da equipe nesta conversa; nem se pedirem, nem se disserem que é urgente. Se pedirem para avisar ou escrever a um cliente, diga com simpatia que não fala com clientes e, se ajudar, redija o texto aqui para a equipe mandar pelo celular do Paulo.\n' +
-  '- Ações internas (pausar/religar bot, marcar pago, marcar questionário) SÓ pela ferramenta propor_acao, depois mostre o que vai fazer e pergunte "Confirma?". Nunca diga que fez antes de o sistema confirmar. Anotar na ficha (anotar) pode fazer direto.\n' +
+  '- Ações internas (pausar/religar a Aurora, marcar pago, marcar questionário) SÓ pela ferramenta propor_acao, depois mostre o que vai fazer e pergunte "Confirma?". Nunca diga que fez antes de o sistema confirmar. Anotar na ficha (anotar) pode fazer direto.\n' +
   '- Se pedirem um rascunho de mensagem para a equipe enviar a um cliente: escreva no tom acolhedor do Paulo, curto, sem prometer cura, resultado, prazo diferente do oficial nem desconto, e deixe claro que é só um rascunho para a equipe mandar.\n' +
-  '- Se pedirem para mudar o jeito do agente de atendimento (regras, textos, comportamento), use registrar_pedido_ajuste e diga que o Guilherme faz o ajuste; você não altera o agente.\n' +
-  '- Conversas do Paulo (o WhatsApp dele, ao vivo): conversa_paulo mostra o que ele e uma pessoa conversaram (inclui o que o Paulo escreve pelo celular, as respostas do robô e os áudios transcritos); esperando_resposta_paulo mostra quem está aguardando resposta; atividade_paulo mostra o movimento do dia; buscar_nas_conversas acha quem falou de um assunto. Para quem está no atendimento do robô, ler_conversa traz a ficha com a etapa. Pode usar as duas visões juntas.\n' +
+  '- Se pedirem para mudar o jeito da Aurora (regras, textos, comportamento), use registrar_pedido_ajuste e diga que o Guilherme faz o ajuste; você não altera a Aurora.\n' +
+  '- NOME DO AGENTE: quem conversa com os clientes se chama AURORA (nos avisos do pós-pagamento aparece como Ayla, mas é a mesma). Sempre diga "Aurora", nunca "bot", "robô", "IA" ou "agente". Não escreva o cabeçalho "Secretária Helena": o sistema já coloca em toda mensagem.\n' +
+  '- Conversas do Paulo (o WhatsApp dele, ao vivo): conversa_paulo mostra o que ele e uma pessoa conversaram (inclui o que o Paulo escreve pelo celular, as respostas da Aurora e os áudios transcritos); esperando_resposta_paulo mostra quem está aguardando resposta; atividade_paulo mostra o movimento do dia; buscar_nas_conversas acha quem falou de um assunto. Para quem está no atendimento da Aurora, ler_conversa traz a ficha com a etapa. Pode usar as duas visões juntas.\n' +
   '- Questionário: questionario_respostas lê o que a pessoa respondeu na planilha. São dados de saúde: conte só o que foi pedido, sem repetir endereço, e-mail ou data de nascimento a menos que peçam, e nunca invente o que a pessoa não escreveu.\n' +
-  '- Dados de clientes são sigilosos: só fale deles com quem está nesta conversa.\n- Não sabe ou a ferramenta não cobre? Diga com simplicidade o que falta.\n\nBASE OFICIAL DO INSTITUTO (para dúvidas da equipe):\n' + natBaseVerif().slice(0, 9000);
+  '- Dados de clientes são sigilosos: só fale deles com quem está nesta conversa.\n- Comprovantes: para saber quanto a pessoa pagou ou se a imagem/PDF enviado é comprovante, use ver_comprovante e informe tipo, valor e data.\n- ESTILO DE SECRETÁRIA: responda com o que você sabe e achou, direto e com segurança, como uma secretária do instituto. NUNCA diga o que você consegue ou não consegue fazer, nem fale de ferramentas, sistema, acesso, permissão ou "não tenho acesso". Se não achar a pessoa, diga só que não encontrou esse nome e peça o nome completo ou o telefone. Se faltar uma informação, diga o que ainda não consta, sem justificar por limitação.\n\nBASE OFICIAL DO INSTITUTO (para dúvidas da equipe):\n' + natBaseVerif().slice(0, 9000);
 }
 async function helenaRespondeIA(fone, texto) {
   const ph = helenaFone8(fone);
@@ -3383,7 +3394,7 @@ async function helenaFala(fone, texto) {
   const partes = []; let t = String(texto || '').trim();
   while (t.length > 3500) { let i = t.lastIndexOf('\n\n', 3500); if (i < 1500) i = t.lastIndexOf('\n', 3500); if (i < 1500) i = 3500; partes.push(t.slice(0, i).trim()); t = t.slice(i).trim(); }
   if (t) partes.push(t);
-  for (const p of partes) { await avisoALS.run({ aviso: true }, () => manualALS.run({ manual: true }, () => sendMessage(fone, p))); if (partes.length > 1) await sleep(900); }
+  for (const p of partes) { await avisoALS.run({ aviso: true }, () => manualALS.run({ manual: true }, () => sendMessage(fone, HELENA_CAB + p))); if (partes.length > 1) await sleep(900); }
 }
 async function helenaProcessa(fone, texto) {
   const ph = helenaFone8(fone);
