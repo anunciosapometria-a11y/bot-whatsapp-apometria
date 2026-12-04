@@ -3165,8 +3165,58 @@ const HELENA_TOOLS = [
   { name: 'prazos', description: 'Trabalhos pagos em andamento com dias úteis decorridos e restantes (individual 15, emergencial 8). Não inclui os que têm nota "relatório entregue".', input_schema: { type: 'object', properties: { ate_dias_restantes: { type: 'integer', description: 'só os que faltam até N dias úteis (padrão 5; use 99 para todos)' } } } },
   { name: 'anotar', description: 'Grava uma nota na ficha da pessoa (ex.: "Relatório entregue", "pediu para remarcar"). Executa na hora.', input_schema: { type: 'object', properties: { busca: { type: 'string' }, nota: { type: 'string' } }, required: ['busca', 'nota'] } },
   { name: 'propor_acao', description: 'Prepara uma ação interna na ficha/conversa (nunca envia nada a cliente). NÃO executa: depois de chamar, mostre ao admin exatamente o que será feito e pergunte "Confirma?". Só executa quando o admin responder sim. tipos: pausar_bot, religar_bot, marcar_pago (opcao opcional: individual, emergencial, pacote), marcar_questionario. A Helena NUNCA envia mensagem a cliente.', input_schema: { type: 'object', properties: { tipo: { type: 'string', enum: ['pausar_bot', 'religar_bot', 'marcar_pago', 'marcar_questionario'] }, busca: { type: 'string' }, opcao: { type: 'string' } }, required: ['tipo', 'busca'] } },
-  { name: 'registrar_pedido_ajuste', description: 'Quando a equipe pede para mudar o jeito do agente de atendimento (regra, texto, comportamento), registra o pedido para o Guilherme ajustar. Você não altera o agente.', input_schema: { type: 'object', properties: { pedido: { type: 'string' } }, required: ['pedido'] } }
+  { name: 'registrar_pedido_ajuste', description: 'Quando a equipe pede para mudar o jeito do agente de atendimento (regra, texto, comportamento), registra o pedido para o Guilherme ajustar. Você não altera o agente.', input_schema: { type: 'object', properties: { pedido: { type: 'string' } }, required: ['pedido'] } },
+  { name: 'conversa_paulo', description: 'Mostra a conversa de uma pessoa com o Paulo no WhatsApp dele (arquivo ao vivo): o que a pessoa escreveu, o que o Paulo respondeu pelo celular, as respostas do robô e os áudios transcritos. Serve para qualquer contato, cliente ou não.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'nome ou telefone' }, limite: { type: 'integer', description: 'quantas mensagens recentes (padrão 30, máx 60)' } }, required: ['busca'] } },
+  { name: 'esperando_resposta_paulo', description: 'Lista quem mandou a última mensagem e ainda não teve resposta (nem do Paulo, nem do robô), do mais antigo ao mais recente.', input_schema: { type: 'object', properties: { horas: { type: 'integer', description: 'janela em horas (padrão 48, máx 720)' } } } },
+  { name: 'atividade_paulo', description: 'Movimento do WhatsApp do Paulo no período: quem falou, quantas mensagens recebeu e enviou, e quando foi a última. Datas AAAA-MM-DD; sem datas = hoje.', input_schema: { type: 'object', properties: { desde: { type: 'string' }, ate: { type: 'string' } } } },
+  { name: 'buscar_nas_conversas', description: 'Procura uma palavra ou frase nas conversas do WhatsApp do Paulo (texto e áudios transcritos) e mostra os trechos com o nome de quem falou.', input_schema: { type: 'object', properties: { termo: { type: 'string' }, dias: { type: 'integer', description: 'quantos dias para trás (padrão 30, máx 365)' } }, required: ['termo'] } },
+  { name: 'questionario_respostas', description: 'Lê na planilha o que a pessoa respondeu no questionário (nome, estados físicos, emocionais, mentais, objetivos etc.). Dados sensíveis de saúde: use só para o que a equipe pediu.', input_schema: { type: 'object', properties: { busca: { type: 'string', description: 'nome completo ou telefone' } }, required: ['busca'] } }
 ];
+// ── Arquivo do Paulo (somente leitura) e planilha do questionário ──
+const helenaArqPool = process.env.ARQUIVO_DATABASE_URL ? new Pool({ connectionString: process.env.ARQUIVO_DATABASE_URL, max: 2, ssl: /rlwy|proxy|amazonaws/.test(process.env.ARQUIVO_DATABASE_URL) ? { rejectUnauthorized: false } : undefined }) : null;
+if (helenaArqPool) helenaArqPool.on('error', e => console.error('❌ Helena arquivo (pool):', e.message));
+let helenaTrans;
+async function helenaTransCol() {
+  if (helenaTrans !== undefined) return helenaTrans;
+  try {
+    const { rows } = await helenaArqPool.query("SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'transcricoes'");
+    const c = rows.map(r => r.column_name); const texto = c.find(x => /^(texto|text|transcricao)$/.test(x)) || c.find(x => /text|trans/.test(x));
+    helenaTrans = (texto && c.includes('wamid')) ? texto : null; return helenaTrans;
+  } catch (e) { return null; }
+}
+const helenaArqSemConexao = { erro: 'O arquivo de conversas do Paulo ainda não está conectado ao bot.' };
+async function helenaArqNomes(phones) {
+  const m = {}; if (!phones.length) return m;
+  const { rows } = await helenaArqPool.query("SELECT DISTINCT ON (phone) phone, name FROM contact_names WHERE phone = ANY($1) ORDER BY phone, CASE WHEN source LIKE 'agenda%' THEN 0 ELSE 1 END, seen_at DESC", [phones]);
+  for (const r of rows) m[r.phone] = r.name; return m;
+}
+async function helenaArqAcha(busca) {
+  const q = String(busca || '').trim(); if (!q) return { erro: 'Faltou o nome ou telefone da pessoa.' };
+  const d = q.replace(/\D/g, '');
+  const { rows } = d.length >= 8
+    ? await helenaArqPool.query('SELECT DISTINCT phone FROM messages WHERE RIGHT(phone, 8) = $1 LIMIT 6', [d.slice(-8)])
+    : await helenaArqPool.query('SELECT phone FROM contact_names WHERE name ILIKE $1 GROUP BY phone ORDER BY max(seen_at) DESC LIMIT 8', ['%' + q.replace(/[%_]/g, '') + '%']);
+  const phones = [...new Set(rows.map(r => r.phone))];
+  if (!phones.length) return { erro: 'Não achei ninguém com "' + q + '" nas conversas do Paulo.' };
+  const nomes = await helenaArqNomes(phones);
+  if (phones.length > 1) return { erro: 'Achei mais de uma pessoa, preciso que escolha pelo telefone.', opcoes: phones.slice(0, 6).map(p => ({ nome: nomes[p] || '(sem nome)', fone: fmtFone(p) })) };
+  return { phone: phones[0], nome: nomes[phones[0]] || null };
+}
+const helenaMsgTxt = m => ((m.body || '') + ' ' + (m.transcricao || '')).replace(/\s+/g, ' ').trim();
+const helenaMsgTipo = t => t === 'audio' ? ' (áudio)' : (t && t !== 'text' ? ' [' + t + ']' : '');
+async function helenaPlanilha(busca) {
+  const url = process.env.QUEST_URL_LEITURA, senha = process.env.QUEST_SENHA_LEITURA;
+  if (!url || !senha) return { erro: 'A leitura das respostas do questionário ainda não está ligada.' };
+  const q = String(busca || '').trim(); if (!q) return { erro: 'Faltou o nome ou telefone da pessoa.' };
+  const d = q.replace(/\D/g, '');
+  const r = await axios.get(url, { params: { acao: 'ler', senha, telefone: d.length >= 8 ? d : '', nome: d.length >= 8 ? '' : q }, timeout: 30000, maxRedirects: 5 });
+  const x = r.data;
+  if (!x || !x.ok) return { erro: 'Não consegui consultar a planilha agora.' };
+  if (!x.total) return { erro: 'Não encontrei questionário de "' + q + '" na planilha.' };
+  console.log('📋 Helena consultou a planilha do questionário (' + x.total + ' resultado(s))');
+  if (x.muitos) return { total: x.total, aviso: 'Achei várias pessoas; peça o nome completo ou o telefone.', opcoes: x.opcoes };
+  return { total: x.total, linhas: (x.linhas || []).map(l => { const o = {}; for (const k of Object.keys(l)) o[k] = String(l[k] == null ? '' : l[k]).slice(0, 1500); return o; }) };
+}
 async function helenaFerramenta(fone, nome, a) {
   if (!pool) return { erro: 'Banco indisponível.' };
   if (nome === 'consultar_conversas') {
@@ -3233,6 +3283,49 @@ async function helenaFerramenta(fone, nome, a) {
     await crmEvento('equipe', 'pedido_ajuste', (HELENA_NOMES[String(fone).replace(/\D/g, '').slice(-11)] || 'Equipe') + ' (' + fmtFone(fone) + '): ' + p);
     return { ok: true, registrado: p };
   }
+  if (nome === 'questionario_respostas') return await helenaPlanilha(a.busca);
+  if (['conversa_paulo', 'esperando_resposta_paulo', 'atividade_paulo', 'buscar_nas_conversas'].includes(nome)) {
+    if (!helenaArqPool) return helenaArqSemConexao;
+    const col = await helenaTransCol();
+    const TX = col ? 't.' + col : 'NULL'; const JN = col ? 'LEFT JOIN transcricoes t ON t.wamid = m.wamid' : '';
+    if (nome === 'conversa_paulo') {
+      const x = await helenaArqAcha(a.busca); if (x.erro) return x;
+      const lim = Math.min(Math.max(parseInt(a.limite, 10) || 30, 1), 60);
+      const rows = (await helenaArqPool.query('SELECT m.direction, m.origin, m.type, m.body, m.ts, ' + TX + ' AS transcricao FROM messages m ' + JN + ' WHERE m.phone = $1 AND NOT m.deleted ORDER BY m.ts DESC LIMIT $2', [x.phone, lim])).rows;
+      const msgs = rows.map(r => ({ direction: r.direction, origin: r.origin, type: r.type, body: r.body, transcricao: r.transcricao, ts: new Date(r.ts).getTime() }));
+      try { // respostas do robô ficam no banco do bot
+        const b = (await pool.query("SELECT content, created_at FROM messages WHERE phone = $1 AND direction = 'out' AND content IS NOT NULL ORDER BY created_at DESC LIMIT $2", [x.phone, lim])).rows;
+        for (const z of b) { const ts = new Date(z.created_at).getTime(); if (!msgs.some(m => m.direction === 'out' && m.body && z.content && String(m.body).slice(0, 60) === String(z.content).slice(0, 60) && Math.abs(m.ts - ts) < 120000)) msgs.push({ direction: 'out', origin: 'bot', type: 'text', body: z.content, ts }); }
+      } catch (e) { /* sem o banco do bot, segue só com o arquivo */ }
+      msgs.sort((p, q) => p.ts - q.ts);
+      const ult = msgs.slice(-lim);
+      return { pessoa: x.nome || '(sem nome salvo)', fone: fmtFone(x.phone), mostrando: ult.length, mensagens: ult.map(m => helenaDt(m.ts) + ' ' + (m.direction === 'in' ? 'CLIENTE' : m.origin === 'bot' ? 'ROBÔ' : 'PAULO') + helenaMsgTipo(m.type) + ': ' + helenaMsgTxt(m).slice(0, 380)) };
+    }
+    if (nome === 'esperando_resposta_paulo') {
+      const h = Math.min(Math.max(parseInt(a.horas, 10) || 48, 1), 720);
+      const rows = (await helenaArqPool.query("SELECT * FROM (SELECT DISTINCT ON (m.phone) m.phone, m.direction, m.type, m.body, m.ts, " + TX + " AS transcricao FROM messages m " + JN + " WHERE NOT m.deleted AND m.ts > now() - ($1 || ' hours')::interval ORDER BY m.phone, m.ts DESC) x WHERE direction = 'in' ORDER BY ts ASC LIMIT 200", [String(h)])).rows;
+      let esperando = rows;
+      try { // quem o robô já respondeu depois não está esperando
+        const bot = (await pool.query("SELECT phone, max(created_at) AS m FROM messages WHERE direction = 'out' AND phone = ANY($1) GROUP BY phone", [rows.map(r => r.phone)])).rows; const mapa = {}; for (const z of bot) mapa[z.phone] = new Date(z.m).getTime();
+        esperando = rows.filter(r => !(mapa[r.phone] && mapa[r.phone] > new Date(r.ts).getTime()));
+      } catch (e) { /* segue sem o cruzamento */ }
+      const nomes = await helenaArqNomes(esperando.slice(0, 60).map(r => r.phone));
+      return { janela_horas: h, total: esperando.length, pessoas: esperando.slice(0, 40).map(r => ({ nome: nomes[r.phone] || '(sem nome salvo)', fone: fmtFone(r.phone), esperando_desde: helenaDt(r.ts), ultima_mensagem: helenaMsgTipo(r.type).trim() + ' ' + helenaMsgTxt(r).slice(0, 200) })) };
+    }
+    if (nome === 'atividade_paulo') {
+      const [d1, d2] = helenaPeriodo(a.desde, a.ate);
+      const rows = (await helenaArqPool.query("SELECT phone, count(*) FILTER (WHERE direction = 'in') AS recebidas, count(*) FILTER (WHERE direction = 'out') AS enviadas, max(ts) AS ultima FROM messages WHERE NOT deleted AND (ts AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN $1::date AND $2::date GROUP BY phone ORDER BY max(ts) DESC LIMIT 60", [d1, d2])).rows;
+      const nomes = await helenaArqNomes(rows.map(r => r.phone));
+      return { periodo: d1 + ' a ' + d2, total_pessoas: rows.length, pessoas: rows.slice(0, 40).map(r => ({ nome: nomes[r.phone] || '(sem nome salvo)', fone: fmtFone(r.phone), recebidas: Number(r.recebidas), enviadas_pelo_paulo: Number(r.enviadas), ultima: helenaDt(r.ultima) })) };
+    }
+    if (nome === 'buscar_nas_conversas') {
+      const termo = String(a.termo || '').trim(); if (termo.length < 3) return { erro: 'Dê pelo menos 3 letras para procurar.' };
+      const dias = Math.min(Math.max(parseInt(a.dias, 10) || 30, 1), 365);
+      const rows = (await helenaArqPool.query("SELECT m.phone, m.direction, m.origin, m.type, m.body, m.ts, " + TX + " AS transcricao FROM messages m " + JN + " WHERE NOT m.deleted AND m.ts > now() - ($2 || ' days')::interval AND (COALESCE(m.body, '') || ' ' || COALESCE(" + TX + ", '')) ILIKE $1 ORDER BY m.ts DESC LIMIT 25", ['%' + termo.replace(/[%_]/g, '') + '%', String(dias)])).rows;
+      const nomes = await helenaArqNomes([...new Set(rows.map(r => r.phone))]);
+      return { termo, dias, total: rows.length, trechos: rows.map(r => helenaDt(r.ts) + ' · ' + (nomes[r.phone] || fmtFone(r.phone)) + ' · ' + (r.direction === 'in' ? 'CLIENTE' : r.origin === 'bot' ? 'ROBÔ' : 'PAULO') + helenaMsgTipo(r.type) + ': ' + helenaMsgTxt(r).slice(0, 260)) };
+    }
+  }
   return { erro: 'Ferramenta desconhecida.' };
 }
 async function helenaExecuta(fone, p) {
@@ -3264,6 +3357,8 @@ function helenaSystem(fone) {
   '- Ações internas (pausar/religar bot, marcar pago, marcar questionário) SÓ pela ferramenta propor_acao, depois mostre o que vai fazer e pergunte "Confirma?". Nunca diga que fez antes de o sistema confirmar. Anotar na ficha (anotar) pode fazer direto.\n' +
   '- Se pedirem um rascunho de mensagem para a equipe enviar a um cliente: escreva no tom acolhedor do Paulo, curto, sem prometer cura, resultado, prazo diferente do oficial nem desconto, e deixe claro que é só um rascunho para a equipe mandar.\n' +
   '- Se pedirem para mudar o jeito do agente de atendimento (regras, textos, comportamento), use registrar_pedido_ajuste e diga que o Guilherme faz o ajuste; você não altera o agente.\n' +
+  '- Conversas do Paulo (o WhatsApp dele, ao vivo): conversa_paulo mostra o que ele e uma pessoa conversaram (inclui o que o Paulo escreve pelo celular, as respostas do robô e os áudios transcritos); esperando_resposta_paulo mostra quem está aguardando resposta; atividade_paulo mostra o movimento do dia; buscar_nas_conversas acha quem falou de um assunto. Para quem está no atendimento do robô, ler_conversa traz a ficha com a etapa. Pode usar as duas visões juntas.\n' +
+  '- Questionário: questionario_respostas lê o que a pessoa respondeu na planilha. São dados de saúde: conte só o que foi pedido, sem repetir endereço, e-mail ou data de nascimento a menos que peçam, e nunca invente o que a pessoa não escreveu.\n' +
   '- Dados de clientes são sigilosos: só fale deles com quem está nesta conversa.\n- Não sabe ou a ferramenta não cobre? Diga com simplicidade o que falta.\n\nBASE OFICIAL DO INSTITUTO (para dúvidas da equipe):\n' + natBaseVerif().slice(0, 9000);
 }
 async function helenaRespondeIA(fone, texto) {
