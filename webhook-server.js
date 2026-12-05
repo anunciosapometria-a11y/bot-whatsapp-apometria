@@ -2639,7 +2639,8 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
   }
   if (!mediaInfo && !nat.quest && !nat.info && session.livre && /^\s*\[\[SEM_RESPOSTA\]\]\s*$/.test(resp || '') && (natAfirmacaoSolta(text) || /^\s*(sim|pode|pode sim|quero|claro|certo|ok|okay|isso|com certeza|gostaria)[\s.!]*$/i.test(String(text || ''))) && (nat.ofertasInfo > 0)) { // 05/12: "Sim" logo depois da oferta do informativo NUNCA fica sem resposta
     const hh = (session.history || []).filter(h => h.role === 'assistant'); const antes = hh.length >= 2 ? String(hh[hh.length - 2].content || '') : '';
-    if (/informativo/i.test(antes.replace(/\[\[[^\]]*\]\]/g, '')) && /\?/.test(antes)) {
+    const antesL = antes.replace(/\[\[[^\]]*\]\]/g, ' ').replace(/\s+/g, ' ').trim(); const perguntas = antesL.match(/[^.?!]*\?/g) || []; const ultPerg = (perguntas[perguntas.length - 1] || '').trim(); // 05/12: só vale se a ÚLTIMA pergunta do agente é a oferta do informativo
+    if (ultPerg && /informativo/i.test(ultPerg) && /(gostaria|deseja|quer|posso|podemos|pode)/i.test(ultPerg) && antesL.endsWith('?')) {
       const nmI = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '';
       resp = 'Ok' + nmI + ', vou lhe enviar o informativo. Segue abaixo 👇 ||| [[INFORMATIVO]]';
       console.log('✅ "Sim" à oferta do informativo: informativo garantido (' + from + ')');
