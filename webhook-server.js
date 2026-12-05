@@ -390,7 +390,7 @@ Mensagem confusa: "Não entendemos bem. Pode escrever de outro jeito?" Imagem fo
 }
 
 // ─── MENSAGENS FIXAS ─────────────────────────────────────────────────────────
-const ABERTURA_MSG = "Olá, seja bem-vindo à Apometria Brasil e agradecemos o seu contato.\n\nO Instituto Apometria Brasil é especializado na realização de apometria, investigação espiritual, corte de vínculos energéticos e desobsessões, com coordenação do apometra e fundador Paulo Rodrigues.";
+const ABERTURA_MSG = "Olá, seja bem-vindo à Apometria Brasil. Sou o terapeuta Paulo Rodrigues, especialista em apometria, e agradecemos o seu contato.\n\nO Instituto Apometria Brasil é especializado na realização de apometria, investigação espiritual, corte de vínculos energéticos e desobsessões, com coordenação do apometra e fundador Paulo Rodrigues.";
 const TITULO_MSG = "*Gostaria de apresentar as 3 etapas do procedimento do Instituto Apometria Brasil:*\n\n1️⃣ Detalhes do procedimento\n2️⃣ O que você recebe\n3️⃣ Opções de agendamento";
 // Pessoa disse que é para outra pessoa: comentário breve antes de oferecer as etapas
 const RE_OUTRA = /\b(outra pessoa|outra|minha (mae|filha|filho|esposa|irma|prima|tia|amiga|sogra|avo|namorada)|meu (marido|filho|pai|irmao|amigo|namorado|esposo|primo|tio|avo)|para (ela|ele)|pra (ela|ele))\b/;
@@ -4922,6 +4922,7 @@ async function rodarFollowups() {
     const textos = await followupTextos();
     for (const r of rows) {
       if (YC.enabled && !(await YC.podeEnviar(r.phone))) continue; // trava: follow-up só para cliente novo admitido
+      if (ehAdmin(r.phone) || (YC.enabled && (YC.isTester(r.phone) || YC.ehFixoTeste(r.phone)))) continue; // 05/12: equipe e números de teste NUNCA recebem follow-up automático
       const sess = sessions.get(r.phone);
       if (sess && sess.pausado) continue;
       const horasSilencio = (Date.now() - new Date(r.last_in_at).getTime()) / 3600000;
@@ -4934,10 +4935,10 @@ async function rodarFollowups() {
       if (sil.tipo === 'adiou') { await adiarRetorno(r.phone, sess || {}, sil.dias || 7); continue; }
       if (sil.tipo === 'pausa' && horasSilencio < sil.horas) continue; // avisou que volta já: espera o tempo dela
       const jaInfo = !!(sess && sess.nat && sess.nat.info) || r.funil === 'valores';
-      if (passo >= 1) { // 02/12: quem NUNCA escreveu nada além da mensagem padrão do site recebe UM follow-up só
+      if (passo >= 0) { // 05/12: quem NUNCA escreveu nada além da mensagem padrão do site NÃO recebe follow-up nenhum
         try {
           const q = await pool.query("SELECT count(*)::int AS n FROM messages WHERE phone = $1 AND direction = 'in' AND content !~* 'vim atrav[eé]s do site'", [r.phone]);
-          if (q.rows[0] && q.rows[0].n === 0) { await pool.query("UPDATE conversations SET funil = 'sem_resposta' WHERE phone = $1", [r.phone]); await crmEvento(r.phone, 'followup', 'Pessoa nunca respondeu: encerrado após 1 follow-up'); continue; }
+          if (q.rows[0] && q.rows[0].n === 0) { await pool.query("UPDATE conversations SET funil = 'sem_resposta' WHERE phone = $1", [r.phone]); await crmEvento(r.phone, 'followup', 'Pessoa nunca respondeu à abertura: nenhum follow-up enviado'); continue; }
         } catch (e) {}
       }
       let texto = (sil.tipo === 'pausa' && passo === 0)
@@ -4980,6 +4981,7 @@ async function rodarFollowups() {
     const rt = await pool.query("SELECT phone, client_name, last_in_at FROM conversations WHERE retomar_em IS NOT NULL AND retomar_em <= now() AND NOT COALESCE(retomada_enviada,false) AND NOT COALESCE(bot_off,false) AND funil IN ('novo','explicacao','valores') AND NOT EXISTS (SELECT 1 FROM eventos e WHERE e.phone = conversations.phone AND e.tipo = 'followup' AND e.detalhe LIKE 'Follow-up % enviado%')");
     for (const r of rt.rows) {
       if (YC.enabled && !(await YC.podeEnviar(r.phone))) continue;
+      if (ehAdmin(r.phone) || (YC.enabled && (YC.isTester(r.phone) || YC.ehFixoTeste(r.phone)))) continue;
       const sess = sessions.get(r.phone);
       if (sess && sess.pausado) continue;
       const nome = (r.client_name || '').split(' ')[0];
