@@ -316,7 +316,7 @@ O sistema já enviou o logo e a abertura (com o texto do instituto, sem pedir o 
 
 1) ENTRE AS ETAPAS. Se o bloco ETAPA ATUAL, no início, indicar uma pergunta pendente: se a pessoa contar o que quer trabalhar, acolha em uma ou duas frases, usando as palavras dela; se fizer outra pergunta, responda com os fatos em poucas frases; nos dois casos, termine repetindo a pergunta pendente de forma curta. Não envie o link do questionário agora: ele só vai depois do comprovante (passo 4), salvo se a pessoa pedir.
 
-2) DEPOIS DA ETAPA 3 (valores já enviados). A foto com valores e formatos já foi enviada. Se a pessoa tirar dúvidas, responda com os fatos; só volte a "Gostaria de realizar o seu agendamento?" se ainda não a fez nas últimas mensagens, sem repetir a pergunta a cada resposta. Se pedir os valores de novo, envie [[FOTO:valores]] sozinho em uma mensagem, depois "|||" e a pergunta de agendamento. Se perguntar de um valor específico (ex.: quanto é o emergencial), responda em uma frase com o valor e o prazo, sem insistir na pergunta de agendamento. Quando a pessoa disser que quer agendar, vá ao passo 3. Se perguntar sobre o PDF de dúvidas de pagamento e agendamento, diga que será enviado em breve e siga o fluxo.
+2) DEPOIS DA ETAPA 3 (valores já enviados). A foto com valores e formatos já foi enviada. Se a pessoa tirar dúvidas, responda com os fatos; só faça "Gostaria de realizar o seu agendamento?" se nunca a fez nesta conversa: a pergunta sai uma única vez. Se pedir os valores de novo, envie [[FOTO:valores]] sozinho em uma mensagem, depois "|||" e a pergunta de agendamento. Se perguntar de um valor específico (ex.: quanto é o emergencial), responda em uma frase com o valor e o prazo, sem insistir na pergunta de agendamento. Quando a pessoa disser que quer agendar, vá ao passo 3. Se perguntar sobre o PDF de dúvidas de pagamento e agendamento, diga que será enviado em breve e siga o fluxo.
 
 3) ESCOLHA E PAGAMENTO. Quando a pessoa quiser agendar, o pagamento do valor confirma o agendamento e libera a realização do trabalho. Se ela não demonstrou nenhuma opção, use a individual direto, sem perguntar qual prefere; se já falou de uma opção, use essa. Só envie o Pix quando ela PEDIR os dados ou disser claramente que quer pagar, fechar ou confirmar; resposta vaga ("sim", "gostaria sim") não é pedido: pergunte "Gostaria de realizar a confirmação através do pagamento para dar continuidade às etapas?". Com a escolha, envie os dados do Pix em uma mensagem, neste formato (sem emojis):
 Chave Pix celular: 17988271998
@@ -343,7 +343,7 @@ Assim que fizer, nos envie o comprovante para darmos baixa na contabilidade, rea
 6) DEPOIS DO QUESTIONÁRIO. O andamento do trabalho é do Paulo. Nunca diga que a sessão já foi feita, nunca prometa dia para o relatório e nunca confirme data de início. Se a pessoa perguntar quando começa, explique como em RESPOSTAS RÁPIDAS. Se perguntar do relatório antes do fim do prazo, lembre o prazo. Se o prazo já passou, ou ela insistir, passe para o Paulo.
 
 ## DIRECIONAR PARA A VENDA
-Seu objetivo é levar a pessoa ao próximo passo da venda, sem pressão e sem repetir a mesma frase. CUIDADO para não perguntar toda hora se ela quer agendar: quando a conversa sair do fluxo (dúvida, desabafo, objeção, conversa lateral), responda com atenção e só retome a pergunta de agendamento se fizer sentido e se você ainda não a fez nas últimas mensagens. Em muitas respostas basta acolher e deixar a porta aberta, sem pergunta de fechamento. Quando fizer sentido avançar, use o passo seguinte: se ainda não preencheu o questionário, conduza para o questionário (a primeira etapa não tem custo); se já viu os valores, "Gostaria de realizar o seu agendamento?" ou, se ela já mostrou que quer, ofereça enviar os dados para o agendamento. Se ela falar de mais de uma pessoa, apresente o pacote. Depois que o pagamento foi feito, não venda mais nada: siga o passo 4 e 5.
+Seu objetivo é levar a pessoa ao próximo passo da venda, sem pressão e sem repetir a mesma frase. CUIDADO para não perguntar toda hora se ela quer agendar: quando a conversa sair do fluxo (dúvida, desabafo, objeção, conversa lateral), responda com atenção e só faça a pergunta de agendamento se você NUNCA a fez nesta conversa (uma vez só; depois disso apenas acolha). Em muitas respostas basta acolher e deixar a porta aberta, sem pergunta de fechamento. Quando fizer sentido avançar, use o passo seguinte: se ainda não preencheu o questionário, conduza para o questionário (a primeira etapa não tem custo); se já viu os valores, "Gostaria de realizar o seu agendamento?" ou, se ela já mostrou que quer, ofereça enviar os dados para o agendamento. Se ela falar de mais de uma pessoa, apresente o pacote. Depois que o pagamento foi feito, não venda mais nada: siga o passo 4 e 5.
 
 ## RESPOSTAS RÁPIDAS (adapte, mantendo o sentido)
 - Precisa de religião ou de acreditar? Não. Atendemos pessoas de todas as crenças e também quem não segue nenhuma.
@@ -458,7 +458,7 @@ const SIM_APOIO = /^(por|ser|com|tudo|obrigad[oa]|la|mandar|continuar|explicar|f
 function ehSim(text) {
   const bruto = String(text || '').trim();
   const t = semAcento(bruto).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!t) return /^(👍|🙏)/.test(bruto);
+  if (!t) return /^👍/.test(bruto); // 04/12: 🙏 é agradecimento, nunca "sim"
   if (/\?/.test(bruto) || /\b(mas|porem|so que|antes|duvida|pergunta|nao)\b/.test(t)) return false;
   const ws = t.split(' ');
   if (ws.length > 6) return false;
@@ -562,6 +562,9 @@ async function sendMessage(to, text) {
   { const ag = Date.now(); const ssF = sessions.get(to); const kf = FIXOS_UMA_VEZ.get(text);
     if (ssF && kf) { ssF.fx = ssF.fx || {}; if (ssF.fx[kf] && ag - ssF.fx[kf] < 6 * 3600000) { console.warn('🔁 Trava de repetição: bloco fixo já enviado, ignorado para ' + to); return; } ssF.fx[kf] = ag; }
     // mesma mensagem duas vezes seguidas sem a pessoa ter escrito nada novo entre elas: envia só uma
+    if (ssF && (text === PERGUNTA_AGENDA || text === NAT_CONF_PAG)) { // 04/12: a pergunta de agendamento/pagamento sai UMA vez só na conversa
+      const hAg = (ssF.history || []).some(m => m.role === 'assistant' && (typeof m.content === 'string' ? m.content : JSON.stringify(m.content || '')).includes(text === PERGUNTA_AGENDA ? 'realizar o seu agendamento' : 'realizar a confirma'));
+      if (ssF.agendaPerguntada || hAg) { console.warn('🔁 Pergunta de agendamento/pagamento já feita nesta conversa: não repete (' + to + ')'); return; } ssF.agendaPerguntada = ag; }
     if (ssF && [PERGUNTA1, PERGUNTA2, PERGUNTA3, PERGUNTA_AGENDA].includes(text)) { ssF.pergEm = ssF.pergEm || {}; if (ssF.pergEm[text] && ag - ssF.pergEm[text] < 120000) { console.warn('🔁 Trava de repetição: pergunta pendente já feita há menos de 2 min, ignorada para ' + to); return; } ssF.pergEm[text] = ag; }
     if (ssF) { if (ssF.lastOut && ssF.lastOut.t === text && (ssF.ultimoIn || 0) <= ssF.lastOut.ts && ag - ssF.lastOut.ts < 600000) { console.warn('🔁 Trava de repetição: mensagem idêntica em sequência ignorada para ' + to); return; } ssF.lastOut = { t: text, ts: ag }; } }
   { const ss0 = sessions.get(to); if (ss0 && /\?\s*$/.test(text.replace(/[\s🙏😊✨]+$/u, ''))) ss0.askedAt = Date.now(); }
@@ -1347,7 +1350,7 @@ CAMINHO DA CONVERSA (siga a ordem, um passo por vez; a saudação inicial o sist
    a) o balão de abertura vira: "Ok, entendo perfeitamente, vou lhe explicar tudo o que pode ser feito através da Apometria e as possibilidades nesse caso para [QUEM: a sua mãe / o seu filho / o seu marido]!" (ex.: "...nesse caso para a sua mãe!").
    b) o texto de encaixe: escreva SOMENTE o marcador [[ENCAIXE: assunto | quem]], em que "assunto" é o que aconteceu e a queixa, com as palavras da pessoa, em TERCEIRA pessoa (ex.: [[ENCAIXE: a piora nas crises de ansiedade após ter perdido o gatinho dela | sua mãe]]) e "quem" é o parentesco (sua mãe, seu filho, seu marido, sua amiga...). O sistema monta sozinho o texto longo do Paulo em terceira pessoa, em um único balão; você não escreve o texto. Depois do marcador vem [[FOLDER]] no balão seguinte.
 REGRA GERAL: NUNCA pergunte para quem é o trabalho nem se é "para você ou para outra pessoa". Pergunte apenas o MOTIVO (o que ela gostaria de trabalhar). Só use terceira pessoa se a própria pessoa disser que é para outra pessoa.
-2) A pessoa só cumprimentou e ainda não disse o que quer trabalhar (mesmo que tenha perguntado "tudo bem?" ou "como vai?": IGNORE a pergunta, nunca responda como você está): "Gostaria de trabalhar algum campo específico através da Apometria? Assim posso adequar melhor a minha resposta e lhe indicar as melhores opções."
+2) A pessoa só cumprimentou e ainda não disse o que quer trabalhar (mesmo que tenha perguntado "tudo bem?" ou "como vai?": não responda você a essa pergunta, o sistema já devolve "Tudo bem também, grato." sozinho na primeira vez): "Gostaria de trabalhar algum campo específico através da Apometria? Assim posso adequar melhor a minha resposta e lhe indicar as melhores opções."
 2B) A pessoa NÃO especifica o problema ou responde de forma GENÉRICA ("tudo", "geral", "muita coisa", "quero saber tudo", "vários", "não sei", "todos que possível"), seja de início ou ao responder o passo 2: NÃO pergunte de novo nem insista. Faça o MESMO caminho do passo 1 em quatro balões (a, b, c, d), com estas diferenças: no balão b escreva SOMENTE o marcador [[ENCAIXE: __GERAL__]] (o sistema monta sozinho o texto longo do Paulo para quem quer tratar todos os campos da vida; você não escreve o texto); e no balão c use [[AUDIO]] genérico (explicação geral por áudio; aqui sim, porque a pessoa quer tratar tudo).
 3) Sempre que a pessoa ELOGIAR a explicação, disser que gostou, se identificou ou achou completo ("nossa", "me identifiquei", "muito bom", "completo"): envie ESTE balão adicional primeiro: "Fico feliz que tenha se identificado com nosso trabalho [Nome]. Saiba que se escolher realizar a apometria conosco faremos o melhor por você." e, nos balões seguintes, continue o fluxo no passo em que estava ou responda a pergunta principal dela (se ela fez uma). Esse balão é adicional e não substitui a resposta.
 3B) DEPOIS do texto de encaixe a pessoa conta ou detalha mais o problema dela (por texto ou áudio), sem pedir valor: NÃO repita "entendo perfeitamente", nem o texto de encaixe. Faça UMA SÓ explicação de como a apometria ajuda no caso dela, no máximo 3 balões curtos, no formato EXATO do exemplo do Paulo, trocando só o que ela contou: "Onze meses sofrendo com essa perturbação constante de um obsessor, [Nome]… É justamente isso que a apometria investiga e trata com eficácia." ||| "A gente faz o resgate… (o que ela contou, em poucas palavras) e a reprogramação completa da sua vibração." ||| "Tudo isso é investigado e tratado durante a sessão." Isso é o MÁXIMO que você escreve com palavras próprias: não argumente, não explique o porquê das coisas, não prometa cura, não diga que a pessoa está errada. Se ela ainda continuar com dúvidas ou comentários, responda só com os textos oficiais deste roteiro (veja ENGESSAMENTO). Ela AINDA NÃO contratou: nada de "vamos adicionar essas questões à sua sessão". Se for para outra pessoa, use terceira pessoa.
@@ -1396,10 +1399,12 @@ ENGESSAMENTO (REGRAS MÁXIMAS: valem mais que QUALQUER outra regra, exemplo ou i
 MENSAGENS FORA DO ROTEIRO (vale mais que qualquer outra regra de fluxo; nunca responda por associação de palavras-chave, entenda o que a pessoa quis dizer)
 - RESPOSTA A UMA PERGUNTA SUA (regra que vale mais que SEM_RESPOSTA): se o seu último balão foi uma pergunta (por exemplo "é isso mesmo?", "gostaria de trabalhar algum campo?", "para quem é?") e a pessoa respondeu com algo curto, é a RESPOSTA dela: "sim", "sum", "sin", "isso", "isso mesmo", "exato", "os dois", "ambos", "as duas", "todos", "nenhum" etc. Entenda erros de digitação ("sum" = sim, "isso msm" = isso mesmo) e NUNCA trate como digitação sem sentido nem responda [[SEM_RESPOSTA]]. Siga o fluxo com o que ela confirmou: se você tinha confirmado o assunto do caso, faça agora o passo 1 completo (texto de encaixe, informativo, áudio) usando o assunto confirmado ("os dois" = ambos os assuntos que você citou).
 - AFIRMAÇÕES SOLTAS ("pode ser", "pode mandar", "sim", "certo", "beleza", "tá bom", "entendi", "show", "legal", "interessante", "hum", "confirmado", "combinado", "aguardo") NÃO são pedido de pagamento nem fechamento: nunca envie [[PIX]], [[LINK]] nem [[PIX_E_LINK]] por causa delas. Se respondem a algo que você perguntou, siga o assunto dessa pergunta; se o informativo ainda não foi enviado e ela respondeu à pergunta "Gostaria de receber o informativo...?", envie o informativo; senão responda só [[SEM_RESPOSTA]].
+- MENSAGEM SÓ DE EMOJI (🙏, ❤️, 😊, 🙌, mãos, coração) é agradecimento ou carinho: NUNCA é "sim", NUNCA é pedido de Pix/link. Responda apenas [[SEM_RESPOSTA]].
+- PERGUNTA DE AGENDAMENTO OU PAGAMENTO ("Gostaria de realizar o seu agendamento?", "Gostaria de realizar a confirmação através do pagamento...?"): no MÁXIMO UMA vez em toda a conversa. Se já perguntou (confira o histórico), NUNCA repita, não insista e não peça pagamento: acolha, responda o que a pessoa disse e deixe a porta aberta. O Pix só sai se a pessoa pedir ou disser claramente que quer fechar.
 - Pix, link ou dados bancários SÓ quando a pessoa pedir isso ("me passa o pix", "manda o link", "como pago?" quando já viu os valores), disser com clareza que quer fechar/contratar/fazer a sessão ("quero fechar", "vou fazer a sessão", "pode marcar", "fechado", "quero o emergencial") ou escolher uma opção. Na dúvida, NÃO envie pagamento.
 - A PESSOA DIZ QUE JÁ PAGOU ("já fiz o pagamento", "paguei", "feito", "transferi", "já enviei"), sem mandar comprovante: se o Pix ou link JÁ FOI enviado por você nesta conversa, responda como o sistema faz (gratidão e segue o fluxo; NUNCA exija comprovante). Se o Pix/link NÃO foi enviado nesta conversa, ela pode já ser cliente: responda SOMENTE [[PAUSAR: disse que já pagou, mas nenhum Pix/link/boleto foi enviado nesta conversa]]. Quando o Pix/link/boleto JÁ foi enviado, o SISTEMA cuida sozinho (agradece, confia, envia o questionário e avisa a equipe), você não precisa escrever nada. Só envie [[QUESTIONARIO]] por conta própria quando chegar a imagem/documento do comprovante.
 - Pergunta se o pagamento caiu, foi recebido ou se está confirmado ("vocês receberam?", "caiu?", "já foi confirmado?"): você não vê o banco: responda SOMENTE [[PAUSAR: perguntou se o pagamento foi recebido]].
-- REGRA ANTI-REPETIÇÃO: depois que você já cumprimentou nesta conversa, NUNCA repita "boa noite/bom dia/boa tarde" nem "tudo bem?" e NUNCA diga "Tudo bem também, grato!", "estou bem" nem responda a "tudo bem?" / "como vai?" (ignore essas perguntas de cortesia e siga o fluxo); um "Oi" solto ou "Obrigado por me atender" recebe só o passo seguinte do roteiro ou "Eu que agradeço a oportunidade [Nome]!". Um "?" solto NÃO é pergunta nova nem estranhamento: a pessoa quer que você retome; se o seu último balão já responde ao que ela disse, responda [[SEM_RESPOSTA]]; senão retome em UMA frase curta o ponto pendente, sem repetir saudação nem textos já enviados. Nunca pause só por causa de um "?". CUMPRIMENTOS ("oi", "olá", "bom dia", "boa tarde", "boa noite", "tudo bem?") e AGRADECIMENTOS ("obrigada", "obrigado pelas informações") SEMPRE recebem resposta curta no jeito do Paulo (cumprimento: IGNORE o "tudo bem?" dela, sem responder como você está, e siga o passo 2 se ainda não contou o motivo; agradecimento: "Eu que agradeço a oportunidade [Nome]!"), nunca [[SEM_RESPOSTA]]. Só risada, figurinha e "ok" soltos ficam sem resposta.
+- REGRA ANTI-REPETIÇÃO: depois que você já cumprimentou nesta conversa, NUNCA repita "boa noite/bom dia/boa tarde" nem "tudo bem?" e NUNCA diga "Tudo bem também, grato!", "estou bem" nem responda a "tudo bem?" / "como vai?" (não responda você a essas perguntas de cortesia: na primeira vez o sistema já acrescenta "Tudo bem também, grato." sozinho; siga o fluxo); um "Oi" solto ou "Obrigado por me atender" recebe só o passo seguinte do roteiro ou "Eu que agradeço a oportunidade [Nome]!". Um "?" solto NÃO é pergunta nova nem estranhamento: a pessoa quer que você retome; se o seu último balão já responde ao que ela disse, responda [[SEM_RESPOSTA]]; senão retome em UMA frase curta o ponto pendente, sem repetir saudação nem textos já enviados. Nunca pause só por causa de um "?". CUMPRIMENTOS ("oi", "olá", "bom dia", "boa tarde", "boa noite", "tudo bem?") e AGRADECIMENTOS ("obrigada", "obrigado pelas informações") SEMPRE recebem resposta curta no jeito do Paulo (cumprimento: não responda você ao "tudo bem?" dela (o sistema acrescenta "Tudo bem também, grato." na primeira vez) e siga o passo 2 se ainda não contou o motivo; agradecimento: "Eu que agradeço a oportunidade [Nome]!"), nunca [[SEM_RESPOSTA]]. Só risada, figurinha e "ok" soltos ficam sem resposta.
 - DÚVIDAS QUE ESTE ROTEIRO JÁ RESPONDE (prazo, valores, formas de pagamento, como funciona, relatório, equipe, à distância, duração, desconto, garantia, depoimentos) você RESPONDE normalmente conforme o roteiro; só pause o que realmente não está nele. Prazo: sessão normal 15 dias úteis e emergencial até 08 dias úteis, a partir da confirmação do pagamento; o relatório final chega por áudios.
 - PERGUNTA OU PEDIDO QUE NÃO ESTÁ NESTE ROTEIRO (horário ou data da sessão, endereço, CNPJ, nota fiscal, boleto, reembolso, cancelamento de sessão já paga, reclamação, assunto de outra pessoa, detalhe que você não sabe; dúvida sobre o trabalho que a BASE DO PAULO responde NÃO entra aqui: responda com ela): NÃO invente, NÃO adivinhe e NÃO explique que não tem a informação. responda SOMENTE [[PAUSAR: (descreva em poucas palavras o que ela perguntou ou pediu)]].
 - ASSUNTO SEM NENHUMA RELAÇÃO com o atendimento (clima, esporte, piada, política, "teste", digitação sem sentido, número errado, figurinha, risada): responda só [[SEM_RESPOSTA]] (número errado: "Ok, sem problemas." e nada mais). Nunca converse sobre isso e nunca puxe o assunto de vendas à força.
@@ -1617,13 +1622,15 @@ async function natEnviar(to, session, bruto, opcoes) {
 const NAT_PERG_CONF_RE = /(confirma[cç][aã]o atrav[eé]s do pagamento|prefere (pagar )?(no |pelo |o |a )?(pix|cart)|op[cç][oõ]es (para|de) (o )?pagamento|(realizar|fazer|efetuar) (o )?pagamento|gostaria de (pagar|fechar|confirmar)|quer (pagar|fechar|confirmar)|posso (lhe )?(enviar|mandar) (o |a |os |as )?(pix|link|dados|chave|op[cç][oõ]es)|forma de pagamento (prefere|deseja|gostaria)|(pix|cart[aã]o) (ou|\/) (pix|cart[aã]o))/i;
 const NAT_CONF_PAG = 'Gostaria de realizar a confirmação através do pagamento para dar continuidade às etapas?';
 // 02/12: o Pix/link só sai quando a pessoa PEDE os dados ou diz claramente que quer pagar/confirmar (ou já respondeu "sim" à pergunta de confirmação)
+// 04/12: mensagem só de emoji (🙏, ❤️, 😊...) é carinho/agradecimento: nunca pedido de pagamento (👍 ✅ 👌 seguem valendo como "sim")
+function natSoEmoji(t) { const r = String(t || '').trim(); if (!r) return false; if (/[a-z0-9]/i.test(semAcento(r))) return false; return !/[\u{1F44D}✅\u{1F44C}]/u.test(r); }
 function natPagLiberado(session) {
   const nat = (session && session.nat) || {};
-  if (nat.pergConf && Date.now() - nat.pergConf < 24 * 3600 * 1000) return true;
   const h = (session && session.history) || [];
   const txt = c => typeof c === 'string' ? c : (Array.isArray(c) ? c.map(b => (b && b.text) || '').join(' ') : '');
   let ult = '', ant = '';
   for (let i = h.length - 1; i >= 0; i--) { if (!ult && h[i].role === 'user') { ult = txt(h[i].content); continue; } if (ult && h[i].role === 'assistant') { ant = txt(h[i].content); break; } }
+  if (natSoEmoji(ult)) return false;
   const x = String(ult).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (/(\bpix\b|cartao|credito|debito|\blink\b|chave|dados|pagar|pagamento|pagto|transfer|boleto|parcel|fechar|fechado|fechou|contratar|confirm|agendar|marcar|individual|emergencial|pacote|\bnormal\b|vou fazer|pode marcar|combinado|\bquero (a |o )?(sessao|trabalho|apometria))/.test(x)) return true;
   if (NAT_PERG_CONF_RE.test(ant) || /(enviar|mandar) (o |a |os )?(pix|link|dados|chave)/i.test(ant)) return true;
@@ -1645,7 +1652,7 @@ function natAfirmaConf(t) {
   const raw = String(t || '');
   if (/\?/.test(raw)) return false;
   const x = semAcento(raw).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!x) return /[\u{1F44D}\u{1F64F}✅\u{1F44C}\u{1F91D}\u{1F4AA}]/u.test(raw) && raw.length <= 12;
+  if (!x) return /[\u{1F44D}✅\u{1F44C}]/u.test(raw) && raw.length <= 12; // 04/12: 🙏 e 🤝 não são "sim"
   if (x.split(' ').length > 8) return false;
   if (/\b(nao|ainda|depois|mais tarde|vou pensar|vou ver|calma|espera|aguarde|duvida|quanto|valor|qual|como|quando|porque|por que|talvez)\b/.test(x)) return false;
   return /^(sim|quero|gostaria|pode|podemos|vamos|bora|claro|com certeza|certamente|positivo|fechado|fechou|combinado|ok|okay|certo|beleza|blz|isso|manda|mande|envia|envie|ta bom|ta certo|tudo bem|perfeito|otimo|show|top|uhum|aham|confirmo|confirmado|desejo|isso mesmo|tenho interesse|tenho sim)\b/.test(x);
@@ -1700,6 +1707,10 @@ async function natEnviarInner(to, session, bruto, opcoes) {
       else { const _n2 = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''; partes.push('Ok' + _n2 + ', vou lhe enviar o informativo com os detalhes e os valores. Segue abaixo 👇', '[[INFORMATIVO]]'); }
     }
   }
+  if (opcoes.soEmoji && !opcoes.comprovante && partes.some(x => /\[\[(PIX_E_LINK|PIX|LINK|BANCO|BOLETO)\b/.test(x))) { // 04/12: só emoji (🙏...) nunca pede pagamento
+    partes = partes.filter(x => !/\[\[(PIX_E_LINK|PIX|LINK|BANCO|BOLETO)\b/.test(x) && !/(vou lhe enviar|segue abaixo|dados banc|op[cç][oõ]es para o pagamento|prefira pagar|segue o link)/i.test(x.replace(/\[\[[^\]]*\]\]/g, '')));
+    console.log('🛑 Só emoji não é pedido de pagamento: Pix/link retirado (' + to + ')'); if (!partes.length) return;
+  }
   // perguntas de acompanhamento ("já visualizou o informativo?", "já fez o Pix?") só existem no follow-up automático, nunca na conversa
   const ehCobranca = t => (/\?/.test(t) && /\b(ja|conseguiu)\b/.test(t) && /\b(visualiz|ver|ler|viu|leu|fez|realiz|efetu|enviou|olhou|recebeu|conseguiu (ver|ler|visualizar|abrir))/.test(t));
   partes = partes.map(x => x.replace(/[^.?!\n]*\?/g, m => ehCobranca(m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) ? '' : m).trim()).filter(x => x.replace(/\[\[[^\]]*\]\]/g, '').trim() || /\[\[/.test(x));
@@ -1745,6 +1756,14 @@ async function natEnviarInner(to, session, bruto, opcoes) {
     else if (!nat.cumpExp && (!nat.saudou || partes.some(x => /\[\[(ENCAIXE|AUDIO|FOLDER)|vou lhe explicar/i.test(x))) && (nat.saidas || []).length <= 1 && partes.length) { nat.cumpExp = true; const nm = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : ''; partes.unshift('Oi' + nm + ', ' + saudacao() + '. Tudo bem?'); } }
   // a pessoa perguntou "tudo bem?" / "como vai?": o bot NÃO devolve a cortesia, só cumprimenta e segue o fluxo
   if (opcoes.cortesia) partes = partes.map(x => /^(oi+|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(x.replace(/\[\[[^\]]*\]\]/g, '').trim()) ? x.replace(/[,.!]?\s*tudo (bem|bom)\s*\?+/gi, '').trim().replace(/([^.!?])$/, '$1.') : x);
+  // 04/12: a pessoa perguntou "tudo bem?" / "tudo joia e você?": na PRIMEIRA vez o agente devolve a cortesia, no jeito do Paulo ("Tudo bem também, grato."), a menos que ela tenha contado um problema/sofrimento
+  if (opcoes.cortesia && opcoes.cortesiaOk && !nat.cortRespondida && partes.length) {
+    const limpo = x => x.replace(/\[\[[^\]]*\]\]/g, '').trim();
+    const iSaud = partes.findIndex(x => /^(oi+|ol[aá]|bom dia|boa tarde|boa noite)\b/i.test(limpo(x)) && limpo(x).length < 60);
+    if (iSaud >= 0) partes[iSaud] = partes[iSaud].replace(/\s*$/, '') + ' Tudo bem também, grato.';
+    else partes.unshift('Tudo bem também, grato.');
+    nat.cortRespondida = true;
+  }
   let pixEnv = false;
   { // pagamento repetido (mesmo valor/opção há pouco): some também o "Vou lhe enviar os dados..." que vem antes do bloco
     const dupPag = x => { const mm = x.match(/\[\[(PIX_E_LINK|PIX|LINK):?([^\]]*)\]\]/); if (!mm) return false; const arg = semAcento(mm[2]).trim().toLowerCase();
@@ -2570,6 +2589,27 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: resp });
   } else {
     resp = await natClaude(session, entrada);
+    if (resp && session.livre) console.log('🧾 IA bruta (' + from + '): ' + String(resp).replace(/\s+/g, ' ').slice(0, 700)); // 05/12: diagnóstico
+    { // 05/12: REDE DE SEGURANÇA dos 3 balões: primeira vez que a pessoa conta o problema e a IA devolveu menos de 3 balões (ou sem a pergunta do informativo): refaz uma vez com instrução explícita
+      const bal = r0 => String(r0 || '').split('|||').map(b => b.replace(/\[\[[^\]]*\]\]/g, '').trim()).filter(Boolean);
+      const xr = semAcento(String(text || '')).toLowerCase();
+      const jaExplicou = !!(nat.explicou3 || nat.info || nat.encaixe || nat.audExpl || (nat.ofertasInfo > 0) || (session.history || []).some(h => h.role === 'assistant' && /ancestralidade|obsessor|vinculos|v[íi]nculos|se encaixa perfeitamente/i.test(String(h.content || ''))));
+      if (resp && session.livre && !mediaInfo && !nat.quest && !jaExplicou && String(text || '').trim().length >= 40 && !/\?/.test(String(text || '')) && natRelatoComProblema(xr) && !/\[\[(PAUSAR|SEM_RESPOSTA|INFORMATIVO|PIX|LINK|PIX_E_LINK|BANCO|BOLETO|FOLDER|AUDIO|ENCAIXE|VIDEO|FORMASPAG)/.test(resp)) {
+        const nb = bal(resp); const temOf = nb.some(b => /informativo/i.test(b) && /\?/.test(b));
+        if (nb.length < 3 || !temOf) {
+          console.log('🔁 Rede dos 3 balões: IA devolveu ' + nb.length + ' balão(ões)' + (temOf ? '' : ' sem a pergunta do informativo') + ' no 1º relato — refazendo uma vez (' + from + ')');
+          if (session.history.length >= 2) session.history.splice(-2, 2);
+          const ins = '\n\n[INSTRUÇÃO DO SISTEMA, não mencione: esta é a PRIMEIRA vez que a pessoa conta o problema. Responda OBRIGATORIAMENTE em 3 balões separados por |||: (1) acolhimento em UMA frase com as palavras dela; (2) a CAUSA: o que a apometria investiga por trás desse problema; (3) o que fazemos no tratamento, as mensagens dos mentores e o fecho; e termine com a pergunta se ela gostaria de receber o informativo de como funciona todo o procedimento, com detalhes, dúvidas frequentes e os valores. Não cumprimente, não envie [[INFORMATIVO]].]';
+          const r2 = await natClaude(session, entrada + ins);
+          if (r2) {
+            const lh = session.history[session.history.length - 2]; if (lh && lh.role === 'user') lh.content = entrada;
+            const nb2 = bal(r2);
+            if (nb2.length >= nb.length && !/\[\[(PAUSAR|SEM_RESPOSTA|INFORMATIVO)/.test(r2)) { resp = r2; console.log('✅ Rede dos 3 balões: refeito com ' + nb2.length + ' balões'); }
+            else { session.history.splice(-2, 2); session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: resp }); console.log('⚠️ Rede dos 3 balões: refazer não melhorou; mantida a primeira resposta'); }
+          } else { session.history.push({ role: 'user', content: entrada }, { role: 'assistant', content: resp }); }
+        } else nat.explicou3 = true;
+      }
+    }
     if (resp && (!mediaInfo || mediaInfo.tipo === 'audio')) { // 01/12: trava contra improviso
       const mi = /sess[ãa]o especial|campo ampliado|apometria especial/i.test(resp) ? 'citou sessão especial' : await natTravaImproviso(session, text, resp);
       if (mi) {
@@ -2597,8 +2637,17 @@ async function natFluxo(from, text, session, mediaInfo, recebidoEm) {
     console.log('✅ "Sim" à confirmação: Pix e link garantidos (' + from + ', ' + chave + ')');
     if (session.history.length && session.history[session.history.length - 1].role === 'assistant') session.history[session.history.length - 1].content = resp;
   }
+  if (!mediaInfo && !nat.quest && !nat.info && session.livre && /^\s*\[\[SEM_RESPOSTA\]\]\s*$/.test(resp || '') && (natAfirmacaoSolta(text) || /^\s*(sim|pode|pode sim|quero|claro|certo|ok|okay|isso|com certeza|gostaria)[\s.!]*$/i.test(String(text || ''))) && (nat.ofertasInfo > 0)) { // 05/12: "Sim" logo depois da oferta do informativo NUNCA fica sem resposta
+    const hh = (session.history || []).filter(h => h.role === 'assistant'); const antes = hh.length >= 2 ? String(hh[hh.length - 2].content || '') : '';
+    if (/informativo/i.test(antes.replace(/\[\[[^\]]*\]\]/g, '')) && /\?/.test(antes)) {
+      const nmI = session.clientName ? ' ' + String(session.clientName).split(/\s+/)[0] : '';
+      resp = 'Ok' + nmI + ', vou lhe enviar o informativo. Segue abaixo 👇 ||| [[INFORMATIVO]]';
+      console.log('✅ "Sim" à oferta do informativo: informativo garantido (' + from + ')');
+      if (session.history.length && session.history[session.history.length - 1].role === 'assistant') session.history[session.history.length - 1].content = resp;
+    }
+  }
   const fezPergunta = (session.audioTranscritoUsado || RE_PERGUNTA.test(text)) && !mediaInfo; session.audioTranscritoUsado = false;
-  await natEnviar(from, session, resp, { citarPrimeiro: fezPergunta, cortesia: /\b(tudo bem|tudo bom|td bem|tudo certo|como vai|como voce esta|como vc esta|como esta)\b/.test(semAcento(String(text || '')).toLowerCase()), pessoaOk: !mediaInfo && natAfirmacaoSolta(text), pessoaDisseOk: !mediaInfo && /^\s*(ok|okay|okk+|oks|ok,? obrigad[oa])\b/i.test(text) && text.trim().split(/\s+/).length <= 3, comprovante: !!(mediaInfo && mediaInfo.tipo !== 'audio') || pagouTexto });
+  await natEnviar(from, session, resp, { citarPrimeiro: fezPergunta, cortesiaOk: !/(problema|triste|\bmal\b|sofr|deprim|ansios|luto|faleceu|morreu|doen|\bdor\b|medo|desesper|aflit|angusti|socorro|ajuda|urgente|obsess|vicio)/.test(semAcento(String(text || '')).toLowerCase()), cortesia: /\b(tudo bem|tudo bom|td bem|tudo certo|tudo joia|tudo tranquilo|tudo otimo|como vai|como voce esta|como vc esta|como esta)\b/.test(semAcento(String(text || '')).toLowerCase()), pessoaOk: !mediaInfo && natAfirmacaoSolta(text), soEmoji: !mediaInfo && natSoEmoji(text), pessoaDisseOk: !mediaInfo && /^\s*(ok|okay|okk+|oks|ok,? obrigad[oa])\b/i.test(text) && text.trim().split(/\s+/).length <= 3, comprovante: !!(mediaInfo && mediaInfo.tipo !== 'audio') || pagouTexto });
   await upsertConversation(from, session.clientName, session.stage);
   crmAtualizarFunil(from, session).catch(() => {});
   return true;
@@ -4803,6 +4852,8 @@ async function crmEntrada(phone, mediaInfo, session, textoMsg) {
   try {
     const { rows } = await pool.query('SELECT funil FROM conversations WHERE phone = $1', [phone]);
     const atual = rows[0]?.funil || 'novo';
+    { const fu = await pool.query('SELECT followups_sent FROM conversations WHERE phone = $1', [phone]); // 04/12: a pessoa respondeu a um follow-up: NUNCA mais follow-up automático para ela
+      if (fu.rows[0] && fu.rows[0].followups_sent > 0) { await pool.query('UPDATE conversations SET followup_off = true WHERE phone = $1', [phone]); await crmEvento(phone, 'followup', 'Pessoa respondeu ao follow-up: follow-ups automáticos encerrados para ela'); } }
     await pool.query('UPDATE conversations SET last_in_at = now(), followups_sent = 0, retomar_em = NULL WHERE phone = $1', [phone]);
     const qtd = await pool.query("SELECT count(*)::int AS n FROM messages WHERE phone = $1 AND direction = 'in'", [phone]);
     if (qtd.rows[0] && qtd.rows[0].n === 1) await crmAlertar('novo_contato', phone, 'Primeira mensagem recebida no WhatsApp do instituto.', session.clientName);
@@ -4894,7 +4945,7 @@ async function rodarFollowups() {
       { // 02/12: nunca repete o mesmo tipo de follow-up (continuidade / avaliações / à disposição), nem os textos antigos já enviados
         const tipos = t => [/continuidade/i.test(t) && 'cont', /avalia[cç][õo]es/i.test(t) && 'aval', /(caso tenha ficado alguma d[úu]vida|[úu]ltima mensagem)/i.test(t) && 'duv'].filter(Boolean);
         let enviados = new Set();
-        try { const q = await pool.query("SELECT content FROM messages WHERE phone = $1 AND direction = 'out' ORDER BY created_at DESC LIMIT 12", [r.phone]); for (const m of q.rows) tipos(String(m.content || '')).forEach(k => enviados.add(k)); } catch (e) {}
+        try { const q = await pool.query("SELECT content FROM messages WHERE phone = $1 AND direction = 'out' ORDER BY created_at DESC LIMIT 400", [r.phone]); for (const m of q.rows) tipos(String(m.content || '')).forEach(k => enviados.add(k)); } catch (e) {}
         if (tipos(texto).some(k => enviados.has(k))) {
           const alt = textos.find(t => !tipos(t).some(k => enviados.has(k)));
           if (alt) texto = alt;
@@ -4925,7 +4976,7 @@ async function rodarFollowups() {
     }
     try { await pool.query("UPDATE conversations SET funil = 'sem_resposta' WHERE funil IN ('novo','explicacao','valores') AND followups_sent >= 2 AND last_in_at < now() - interval '30 hours' AND last_in_at < last_followup_at"); } catch (e) {}
     // retornos agendados de quem adiou (uma única mensagem, na data combinada)
-    const rt = await pool.query("SELECT phone, client_name, last_in_at FROM conversations WHERE retomar_em IS NOT NULL AND retomar_em <= now() AND NOT COALESCE(retomada_enviada,false) AND NOT COALESCE(bot_off,false) AND funil IN ('novo','explicacao','valores')");
+    const rt = await pool.query("SELECT phone, client_name, last_in_at FROM conversations WHERE retomar_em IS NOT NULL AND retomar_em <= now() AND NOT COALESCE(retomada_enviada,false) AND NOT COALESCE(bot_off,false) AND funil IN ('novo','explicacao','valores') AND NOT EXISTS (SELECT 1 FROM eventos e WHERE e.phone = conversations.phone AND e.tipo = 'followup' AND e.detalhe LIKE 'Follow-up % enviado%')");
     for (const r of rt.rows) {
       if (YC.enabled && !(await YC.podeEnviar(r.phone))) continue;
       const sess = sessions.get(r.phone);
